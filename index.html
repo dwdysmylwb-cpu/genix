@@ -49,22 +49,52 @@
   }
 
   /* ---------- enter ---------- */
+  /* the frosted screen opens like a hole growing from where you clicked */
+  @property --hole { syntax: '<length>'; inherits: false; initial-value: 0px; }
   #enter {
+    --hx: 50%; --hy: 50%;
+    --hole: -160px;            /* below zero = no hole at all until you click */
     position: fixed; inset: 0; z-index: 100;
     display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-    background: rgba(10,10,11,0.45);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    transition: opacity 0.9s ease, backdrop-filter 0.9s ease;
+    cursor: pointer; overflow: hidden;
+    background: rgba(6,12,18,0.5);
+    backdrop-filter: blur(26px);
+    -webkit-backdrop-filter: blur(26px);
+    -webkit-mask: radial-gradient(circle at var(--hx) var(--hy), transparent var(--hole), #000 calc(var(--hole) + 140px));
+            mask: radial-gradient(circle at var(--hx) var(--hy), transparent var(--hole), #000 calc(var(--hole) + 140px));
+    transition: --hole 1.6s cubic-bezier(.65,0,.35,1), opacity 0.7s ease 1s;
   }
-  #enter span {
-    font-size: 0.95rem; font-weight: 300; letter-spacing: 0.3em; text-transform: uppercase;
-    color: var(--white);
-    animation: breathe 2.6s ease-in-out infinite;
+  #enter.hide { --hole: 160vmax; opacity: 0; pointer-events: none; }
+  .enter-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 22px; pointer-events: none; }
+  .enter-name { display: flex; font-size: clamp(3rem, 9vw, 6.2rem); font-weight: 300; letter-spacing: 0.32em; margin-right: -0.32em; line-height: 1; }
+  /* intro: everything starts in .pre and eases in when that class is removed */
+  .enter-name i {
+    font-style: normal; display: inline-block;
+    transition: opacity 1.2s ease var(--d, 0s), transform 1.4s cubic-bezier(.22,1,.36,1) var(--d, 0s), filter 1.2s ease var(--d, 0s);
   }
-  @keyframes breathe { 50% { opacity: 0.35; } }
-  #enter.hide { opacity: 0; backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); pointer-events: none; }
+  #enter.pre .enter-name i { opacity: 0; transform: translateY(22px); filter: blur(10px); }
+  .enter-line { width: 120px; height: 1px; background: rgba(255,255,255,0.45); transition: width 1.6s cubic-bezier(.22,1,.36,1) 0.9s, opacity 0.4s; }
+  #enter.pre .enter-line { width: 0; }
+  .enter-hint {
+    font-size: 0.72rem; font-weight: 400; letter-spacing: 0.45em; margin-right: -0.45em; text-transform: uppercase;
+    color: #b9c4d0;
+    transition: opacity 1s ease 1.5s;
+  }
+  #enter.pre .enter-hint { opacity: 0; }
+  #enter.ready .enter-hint { animation: breathe 3.2s ease-in-out infinite; }
+  @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .enter-glow {
+    position: absolute; width: 520px; height: 520px; border-radius: 50%;
+    left: var(--gx, 50%); top: var(--gy, 50%); transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(170,205,255,0.10), transparent 65%);
+    pointer-events: none; transition: left 0.6s ease-out, top 0.6s ease-out;
+  }
+  /* on click: letters drift up and dissolve, the rest fades */
+  #enter.hide .enter-name i {
+    opacity: 0; transform: translateY(-26px); filter: blur(12px);
+    transition: opacity 0.6s ease var(--o, 0s), transform 0.9s cubic-bezier(.65,0,.35,1) var(--o, 0s), filter 0.6s ease var(--o, 0s);
+  }
+  #enter.hide .enter-hint, #enter.hide .enter-line { opacity: 0; transition: opacity 0.4s; animation: none; }
 
   /* ---------- layout ---------- */
   .wrap { max-width: 1040px; margin: 0 auto; padding: 70px 24px 40px; }
@@ -391,7 +421,8 @@
       scale(calc(1 - max(var(--off), calc(var(--off) * -1)) * 0.08));
     filter: brightness(calc(1 - max(var(--off), calc(var(--off) * -1)) * 0.3))
             blur(calc(max(var(--off), calc(var(--off) * -1)) * 1.5px));
-    transition: transform 0.7s cubic-bezier(.2,1.2,.4,1), filter 0.5s, box-shadow 0.4s;
+    /* slow, settled ease-out: no overshoot */
+    transition: transform 1.15s cubic-bezier(.22,1,.36,1), filter 1s ease, box-shadow 0.5s;
   }
   .pcard:not(.front):hover { filter: brightness(0.95) blur(0); }
   .pcard.front { cursor: default; }
@@ -485,7 +516,14 @@
   <div class="grain"></div>
   <audio id="music" src="music.mp3" loop preload="auto"></audio>
 
-  <div id="enter" role="button" tabindex="0" aria-label="Click to enter the site"><span>Click to enter</span></div>
+  <div id="enter" class="pre" role="button" tabindex="0" aria-label="Click to enter the site">
+    <div class="enter-glow" id="enterGlow"></div>
+    <div class="enter-inner">
+      <span class="enter-name" id="enterName">Genix</span>
+      <span class="enter-line"></span>
+      <span class="enter-hint">click to enter</span>
+    </div>
+  </div>
 
   <div class="vol-wrap" id="volWrap">
     <div class="vol" id="vol">
@@ -680,13 +718,29 @@
   $('enter').addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('enter').click(); }
   });
-  $('enter').addEventListener('click', () => {
+  // name letters fade up one by one
+  $('enterName').innerHTML = [...$('enterName').textContent]
+    .map((ch, i) => `<i style="--d:${(0.15 + i * 0.09).toFixed(2)}s;--o:${(i * 0.04).toFixed(2)}s">${esc(ch)}</i>`).join('');
+  // start the intro on the next frame so the transitions actually run
+  requestAnimationFrame(() => requestAnimationFrame(() => $('enter').classList.remove('pre')));
+  setTimeout(() => $('enter')?.classList.add('ready'), 2600);
+  // a soft light follows the cursor over the frosted screen
+  $('enter').addEventListener('mousemove', e => {
+    $('enterGlow').style.setProperty('--gx', e.clientX + 'px');
+    $('enterGlow').style.setProperty('--gy', e.clientY + 'px');
+  });
+
+  $('enter').addEventListener('click', e => {
+    // the screen opens from where you clicked (keyboard: from the centre)
+    const fromMouse = e.detail > 0;
+    $('enter').style.setProperty('--hx', fromMouse ? e.clientX + 'px' : '50%');
+    $('enter').style.setProperty('--hy', fromMouse ? e.clientY + 'px' : '50%');
     $('enter').classList.add('hide');
     document.body.classList.remove('locked');
     document.body.classList.add('entered');
     fadeIn(); music.play().catch(() => {});
     startReveal();
-    setTimeout(() => $('enter')?.remove(), 1000);
+    setTimeout(() => $('enter')?.remove(), 1900);
   }, { once: true });
 
   /* reveal cards as they scroll into view */
