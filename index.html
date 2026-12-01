@@ -86,12 +86,12 @@
     position: relative;
     /* real glass: almost clear, a light sheen across the top-left, very little frost
        so the forest behind is clearly visible through it */
-    background: linear-gradient(145deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.03) 40%, rgba(255,255,255,0.012) 100%);
-    border: 1px solid rgba(255,255,255,0.14);
+    background: linear-gradient(145deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.015) 40%, rgba(255,255,255,0.005) 100%);
+    border: 1px solid rgba(255,255,255,0.13);
     border-radius: var(--radius);
     padding: 28px;
-    backdrop-filter: blur(5px) saturate(140%);
-    -webkit-backdrop-filter: blur(5px) saturate(140%);
+    backdrop-filter: blur(2px) saturate(130%);
+    -webkit-backdrop-filter: blur(2px) saturate(130%);
     box-shadow:
       inset 0 1px 0 rgba(255,255,255,0.22),
       inset 1px 0 0 rgba(255,255,255,0.08),
@@ -971,10 +971,10 @@
   sizeSparks(); addEventListener('resize', sizeSparks);
   let lastSX = null, lastSY = null;
   addEventListener('mousemove', e => {
-    // only every ~30px of movement, one sparkle at a time
-    if (lastSX !== null && Math.hypot(e.clientX - lastSX, e.clientY - lastSY) < 30) return;
+    // only every ~70px of movement, one sparkle at a time, a handful on screen at most
+    if (lastSX !== null && Math.hypot(e.clientX - lastSX, e.clientY - lastSY) < 70) return;
     lastSX = e.clientX; lastSY = e.clientY;
-    if (sparks.length >= 24) return;
+    if (sparks.length >= 8) return;
     sparks.push({
       x: e.clientX + (Math.random() - 0.5) * 10,
       y: e.clientY + (Math.random() - 0.5) * 10,
