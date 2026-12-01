@@ -10,8 +10,8 @@
 <style>
   :root {
     --bg: #0a0a0b;
-    --glass: rgba(255,255,255,0.045);
-    --glass-hover: rgba(255,255,255,0.07);
+    --glass: rgba(255,255,255,0.03);
+    --glass-hover: rgba(255,255,255,0.05);
     --border: rgba(255,255,255,0.1);
     --border-hi: rgba(255,255,255,0.2);
     --white: #f4f4f5;
@@ -88,13 +88,14 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 28px;
-    backdrop-filter: blur(40px) saturate(160%) brightness(1.08);
-    -webkit-backdrop-filter: blur(40px) saturate(160%) brightness(1.08);
+    /* lighter frost so the forest shows through a little more */
+    backdrop-filter: blur(16px) saturate(170%) brightness(1.06);
+    -webkit-backdrop-filter: blur(16px) saturate(170%) brightness(1.06);
     box-shadow:
-      inset 0 1px 0 rgba(255,255,255,0.12),
-      inset 0 -1px 0 rgba(255,255,255,0.03),
-      inset 1px 0 0 rgba(255,255,255,0.04),
-      0 24px 60px rgba(0,0,0,0.45);
+      inset 0 1px 0 rgba(255,255,255,0.18),
+      inset 0 -1px 0 rgba(255,255,255,0.04),
+      inset 1px 0 0 rgba(255,255,255,0.06),
+      0 24px 60px rgba(0,0,0,0.4);
     transition: background 0.3s, border-color 0.3s;
     opacity: 0;
     filter: blur(10px);
@@ -152,6 +153,14 @@
   .vtrack:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
   .vol .pct { font-size: 0.68rem; color: #a9b2bd; font-variant-numeric: tabular-nums; }
   .card:hover { background: var(--glass-hover); border-color: var(--border-hi); }
+  /* soft glare on the glass that follows the mouse */
+  .card::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.075), transparent 60%);
+    opacity: 0; transition: opacity 0.5s ease;
+  }
+  .card:hover::after { opacity: 1; }
+  #sparks { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 150; pointer-events: none; }
   .span-2 { grid-column: span 2; }
   .span-3 { grid-column: span 3; }
 
@@ -496,6 +505,7 @@
 
   <div class="bg"><img src="cover.png" alt=""></div>
   <canvas id="snow"></canvas>
+  <canvas id="sparks"></canvas>
   <div class="grain"></div>
   <audio id="music" src="music.mp3" loop preload="auto"></audio>
 
@@ -946,6 +956,78 @@
   }
   addEventListener('resize', sizeSnow);
   sizeSnow(); snow();
+
+  /* ---------- sparkle trail behind the cursor ----------
+     Little four-point stars that pop out where the mouse moves, twinkle,
+     drift down a little and fade. */
+  const spc = $('sparks'), spx = spc.getContext('2d');
+  const sparks = [];
+  function sizeSparks() {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    spc.width = innerWidth * dpr; spc.height = innerHeight * dpr;
+    spx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  sizeSparks(); addEventListener('resize', sizeSparks);
+  let lastSX = null, lastSY = null;
+  addEventListener('mousemove', e => {
+    if (lastSX !== null && Math.hypot(e.clientX - lastSX, e.clientY - lastSY) < 12) return;
+    lastSX = e.clientX; lastSY = e.clientY;
+    const n = 1 + (Math.random() < 0.4 ? 1 : 0);
+    for (let k = 0; k < n && sparks.length < 90; k++) {
+      sparks.push({
+        x: e.clientX + (Math.random() - 0.5) * 14,
+        y: e.clientY + (Math.random() - 0.5) * 14,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: 0.25 + Math.random() * 0.6,
+        size: 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI,
+        life: 0, max: 50 + Math.random() * 40,
+        dot: Math.random() < 0.3,
+        hue: Math.random() < 0.5 ? '255,255,255' : '200,225,255'
+      });
+    }
+  });
+  function star(ctx, s) {
+    // a slim four-point star
+    ctx.beginPath();
+    ctx.moveTo(0, -s);
+    ctx.quadraticCurveTo(s * 0.12, -s * 0.12, s, 0);
+    ctx.quadraticCurveTo(s * 0.12, s * 0.12, 0, s);
+    ctx.quadraticCurveTo(-s * 0.12, s * 0.12, -s, 0);
+    ctx.quadraticCurveTo(-s * 0.12, -s * 0.12, 0, -s);
+    ctx.fill();
+  }
+  (function sparkLoop() {
+    spx.clearRect(0, 0, innerWidth, innerHeight);
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.life++; p.x += p.vx; p.y += p.vy; p.vy *= 0.985; p.rot += 0.02;
+      const t = p.life / p.max;
+      if (t >= 1) { sparks.splice(i, 1); continue; }
+      // pop in fast, twinkle, fade out
+      const a = Math.min(1, t * 6) * (1 - t) * (0.75 + 0.25 * Math.sin(p.life * 0.5));
+      spx.save();
+      spx.translate(p.x, p.y);
+      spx.rotate(p.rot);
+      spx.globalAlpha = a;
+      spx.fillStyle = `rgb(${p.hue})`;
+      spx.shadowColor = `rgba(${p.hue},0.9)`;
+      spx.shadowBlur = 8;
+      if (p.dot) { spx.beginPath(); spx.arc(0, 0, p.size * 0.22, 0, Math.PI * 2); spx.fill(); }
+      else star(spx, p.size * (1 - t * 0.4));
+      spx.restore();
+    }
+    requestAnimationFrame(sparkLoop);
+  })();
+
+  /* ---------- light sheen on the glass cards, following the mouse ---------- */
+  document.addEventListener('pointermove', e => {
+    const c = e.target.closest && e.target.closest('.card');
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
   /* ---------- projects: fanned deck ---------- */
   const logoOf = name => STACK.find(s => s.name.toLowerCase() === name.toLowerCase())?.logo;
   let front = 0;
