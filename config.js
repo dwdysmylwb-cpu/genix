@@ -1,0 +1,64 @@
+window.GENIX_CONFIG = {
+  "discordId": "1431003246587023466",
+  "profile": {
+    "nameSource": "custom",
+    "customName": "Genix",
+    "role": "AI Developer",
+    "bio": "I build **AI tools, bots and apps** in Java, Python and HTML, working side by side with Claude to turn ideas into real things.",
+    "githubUrl": "https://github.com/dwdysmylwb-cpu"
+  },
+  "typing": {
+    "enabled": true,
+    "texts": ["Genix"],
+    "typeSpeed": 120,
+    "deleteSpeed": 70,
+    "pause": 1800,
+    "cursor": true
+  },
+  "enterText": "Click to enter",
+  "about": [
+    "I'm a developer who codes in Java, Python and HTML, and uses AI to build faster. Discord bots, tools, websites, whatever the idea needs.",
+    "I like moving fast. Prototype with Claude in hours, then clean it up into something solid, simple and reliable."
+  ],
+  "contact": {
+    "title": "Have an idea?",
+    "text": "Bots, tools, websites. Send me a message on Discord.",
+    "button": "Message me"
+  },
+  "music": {
+    "title": "snowfall",
+    "artist": "øneheart x reidenshi",
+    "file": "music.mp3",
+    "cover": "cover.png",
+    "volume": 40,
+    "credit": "Music: \"snowfall\" by øneheart & reidenshi. All rights belong to the artists."
+  },
+  "effects": {
+    "snow": true,
+    "sparkles": true,
+    "topLogos": true
+  },
+  "code": {
+    "since": 2025,
+    "favorite": "Java",
+    "focus": "Discord bots & AI tools",
+    "split": { "Java": 45, "Python": 35, "HTML": 20 }
+  },
+  "stackTitle": "Languages & tools",
+  "stack": [
+    { "name": "Java",     "color": "#f89820", "logo": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" },
+    { "name": "Python",   "color": "#3776ab", "logo": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" },
+    { "name": "HTML",     "color": "#e34f26", "logo": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" },
+    { "name": "Claude",   "color": "#d97757", "logo": "https://cdn.simpleicons.org/claude" },
+    { "name": "VS Code",  "color": "#007acc", "logo": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" },
+    { "name": "IntelliJ", "color": "#fe315d", "logo": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/intellij/intellij-original.svg" },
+    { "name": "Git",      "color": "#f05032", "logo": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" },
+    { "name": "GitHub",   "color": "#ffffff", "logo": "https://cdn.simpleicons.org/github/white" },
+    { "name": "Discord",  "color": "#5865f2", "logo": "https://cdn.simpleicons.org/discord/white" }
+  ],
+  "projects": [
+    { "title": "Discord AI Bot", "desc": "A bot that answers questions and helps run the server.", "tech": ["Python", "Claude", "Discord"], "url": "" },
+    { "title": "Java Project",   "desc": "Describe one of your Java projects here.",               "tech": ["Java", "IntelliJ"],           "url": "" },
+    { "title": "This site",      "desc": "Personal site with live Discord presence and music.",    "tech": ["HTML", "VS Code", "Claude"],  "url": "" }
+  ]
+};

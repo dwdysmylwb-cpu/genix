@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Genix · Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070b10; --panel: rgba(255,255,255,0.04); --line: rgba(255,255,255,0.1); --line-hi: rgba(255,255,255,0.2);
+    --text: #eef2f6; --muted: #8c97a5; --accent: #6aa8ff; --ok: #5fd48f; --bad: #ff6b6b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(1200px 700px at 20% -10%, #0f2236 0%, transparent 60%), var(--bg);
+    color: var(--text); font-family: "Geist", system-ui, sans-serif; font-size: 14px;
+    display: grid; grid-template-columns: 440px 1fr; overflow: hidden;
+  }
+  [hidden] { display: none !important; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  a.btn { color: inherit; text-decoration: none; }
+
+  /* ---------- side panel ---------- */
+  aside { display: flex; flex-direction: column; border-right: 1px solid var(--line); min-height: 0; background: rgba(6,10,15,0.6); backdrop-filter: blur(20px); }
+  .top { padding: 18px 20px 14px; border-bottom: 1px solid var(--line); }
+  .top h1 { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+  .top h1 small { font-size: 0.72rem; font-weight: 400; color: var(--muted); }
+  .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+    padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: rgba(255,255,255,0.05); transition: background 0.2s, border-color 0.2s;
+  }
+  .btn:hover { background: rgba(255,255,255,0.1); border-color: var(--line-hi); }
+  .btn.primary { background: var(--text); color: #0a0d12; border-color: var(--text); font-weight: 500; }
+  .btn.primary:hover { background: #d6dde5; }
+  .btn.small { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+  .btn.danger:hover { border-color: rgba(255,107,107,0.6); color: #ffb3b3; }
+  .btn svg { width: 15px; height: 15px; fill: currentColor; }
+  .status { margin-top: 10px; font-size: 0.78rem; color: var(--muted); min-height: 1.2em; }
+  .status.ok { color: var(--ok); } .status.bad { color: var(--bad); }
+
+  nav.tabs { display: flex; gap: 4px; padding: 10px 14px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  nav.tabs button {
+    flex-shrink: 0; padding: 7px 11px; border-radius: 8px; border: 0; background: none; cursor: pointer;
+    color: var(--muted); font-size: 0.82rem; transition: background 0.2s, color 0.2s;
+  }
+  nav.tabs button:hover { color: var(--text); }
+  nav.tabs button.on { background: rgba(255,255,255,0.09); color: var(--text); }
+
+  .scroll { flex: 1; overflow-y: auto; padding: 16px 20px 40px; min-height: 0; }
+  .scroll::-webkit-scrollbar { width: 8px; } .scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+  section.pane { display: none; } section.pane.on { display: block; }
+  .group { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); margin-bottom: 12px; }
+  .group h3 { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  label.f { display: block; margin-bottom: 12px; }
+  label.f:last-child { margin-bottom: 0; }
+  label.f > span { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
+  .hint { font-size: 0.74rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+  .hint code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; }
+  input[type=text], input[type=url], input[type=number], input[type=password], textarea, select {
+    width: 100%; padding: 9px 11px; border-radius: 9px; outline: none;
+    background: rgba(0,0,0,0.25); border: 1px solid var(--line); transition: border-color 0.2s;
+  }
+  textarea { resize: vertical; min-height: 64px; line-height: 1.45; }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  select option { background: #0d1520; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { min-width: 0; }
+  .grow { flex: 1; }
+  input[type=color] { width: 38px; height: 36px; padding: 2px; border-radius: 9px; border: 1px solid var(--line); background: rgba(0,0,0,0.25); cursor: pointer; flex-shrink: 0; }
+  .toggle { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; cursor: pointer; }
+  .toggle + .toggle { border-top: 1px solid rgba(255,255,255,0.05); }
+  .toggle b { font-weight: 500; } .toggle small { display: block; color: var(--muted); font-size: 0.74rem; margin-top: 2px; }
+  .switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .switch i { position: absolute; inset: 0; border-radius: 22px; background: rgba(255,255,255,0.15); transition: background 0.25s; }
+  .switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.25s cubic-bezier(.3,1.4,.5,1); }
+  .switch input:checked + i { background: var(--accent); }
+  .switch input:checked + i::after { transform: translateX(18px); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+
+  .item { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 8px; background: rgba(0,0,0,0.15); }
+  .item-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .item-head .num { font-size: 0.72rem; color: var(--muted); }
+  .item-head .sp { flex: 1; }
+  .icon-btn { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--line); background: none; cursor: pointer; display: grid; place-items: center; color: var(--muted); }
+  .icon-btn:hover { color: var(--text); border-color: var(--line-hi); }
+  .icon-btn.del:hover { color: #ffb3b3; border-color: rgba(255,107,107,0.6); }
+  .icon-btn svg { width: 14px; height: 14px; fill: currentColor; }
+  .logo-prev { width: 30px; height: 30px; object-fit: contain; flex-shrink: 0; }
+  .add { width: 100%; justify-content: center; border-style: dashed; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .presets button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255,255,255,0.03); cursor: pointer; font-size: 0.78rem; }
+  .presets button:hover { border-color: var(--line-hi); background: rgba(255,255,255,0.08); }
+  .presets img { width: 16px; height: 16px; }
+  .total { font-size: 0.78rem; margin-top: 8px; color: var(--muted); }
+  .total.bad { color: #ffcf6b; }
+
+  /* ---------- preview ---------- */
+  main { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .pbar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
+  .pbar .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .pbar .sp { flex: 1; }
+  .devices button { border: 1px solid var(--line); background: none; color: var(--muted); padding: 5px 10px; border-radius: 7px; cursor: pointer; font-size: 0.78rem; }
+  .devices button.on { color: var(--text); border-color: var(--line-hi); background: rgba(255,255,255,0.06); }
+  .frame-wrap { flex: 1; display: grid; place-items: center; padding: 16px; min-height: 0; }
+  iframe { width: 100%; height: 100%; border: 1px solid var(--line); border-radius: 14px; background: #000; transition: width 0.5s cubic-bezier(.22,1,.36,1); }
+  iframe.mobile { width: 390px; }
+
+  /* ---------- token dialog ---------- */
+  .modal { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(0,0,0,0.55); backdrop-filter: blur(6px); }
+  .modal .box { width: min(520px, 92vw); padding: 22px; border-radius: 16px; background: #0d1520; border: 1px solid var(--line-hi); box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
+  .modal h2 { font-size: 1.1rem; margin-bottom: 8px; }
+  .modal ol { margin: 10px 0 14px 18px; color: #c6d0dc; line-height: 1.6; font-size: 0.86rem; }
+  .modal a { color: var(--accent); }
+
+  @media (max-width: 900px) { body { grid-template-columns: 1fr; } main { display: none; } }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="top">
+    <h1>Genix editor <small id="draftTag"></small></h1>
+    <div class="actions">
+      <button class="btn primary" id="publish">
+        <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM12 3l-6 6h4v6h4V9h4l-6-6z"/></svg> Publish
+      </button>
+      <button class="btn" id="download">
+        <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zm7-3 6-6h-4V4h-4v7H6l6 6z"/></svg> Download config.js
+      </button>
+      <button class="btn danger" id="discard" title="Throw away unpublished changes">Discard draft</button>
+      <button class="btn" id="settings" title="GitHub connection">
+        <svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
+      </button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="profile" class="on">Profile</button>
+    <button data-tab="typing">Typing</button>
+    <button data-tab="texts">Texts</button>
+    <button data-tab="stack">Tools</button>
+    <button data-tab="projects">Projects</button>
+    <button data-tab="code">My code</button>
+    <button data-tab="music">Music</button>
+    <button data-tab="effects">Effects</button>
+  </nav>
+
+  <div class="scroll">
+    <!-- PROFILE -->
+    <section class="pane on" data-pane="profile">
+      <div class="group">
+        <h3>Name</h3>
+        <label class="f"><span>Name shown on the site</span><input type="text" data-k="profile.customName" placeholder="Genix"></label>
+        <label class="f"><span>When the typing effect is off, use</span>
+          <select data-k="profile.nameSource">
+            <option value="custom">The name above</option>
+            <option value="discord">My live Discord display name</option>
+          </select>
+        </label>
+      </div>
+      <div class="group">
+        <h3>Under the name</h3>
+        <label class="f"><span>Role</span><input type="text" data-k="profile.role" placeholder="AI Developer"></label>
+        <label class="f"><span>Bio</span><textarea data-k="profile.bio" rows="3"></textarea>
+          <div class="hint">Wrap words in <code>**double stars**</code> to make them bold.</div></label>
+      </div>
+      <div class="group">
+        <h3>Links</h3>
+        <label class="f"><span>Discord user ID (live status, avatar, message buttons)</span><input type="text" data-k="discordId"></label>
+        <label class="f"><span>GitHub profile link (leave empty to hide the button)</span><input type="url" data-k="profile.githubUrl" placeholder="https://github.com/..."></label>
+      </div>
+    </section>
+
+    <!-- TYPING -->
+    <section class="pane" data-pane="typing">
+      <div class="group">
+        <h3>Typing effect on the name</h3>
+        <label class="toggle"><div><b>Type and delete letter by letter</b><small>Cycles through the texts below</small></div>
+          <span class="switch"><input type="checkbox" data-k="typing.enabled"><i></i></span></label>
+        <label class="toggle"><div><b>Blinking cursor</b><small>The thin line after the text</small></div>
+          <span class="switch"><input type="checkbox" data-k="typing.cursor"><i></i></span></label>
+      </div>
+      <div class="group">
+        <h3>Texts <button class="btn small" id="addTyping">+ Add</button></h3>
+        <div id="typingList"></div>
+        <div class="hint">One text = it types, deletes and types again. Several = it switches between them.</div>
+      </div>
+      <div class="group">
+        <h3>Speed</h3>
+        <label class="f"><span>Typing speed (ms per letter): <b data-show="typing.typeSpeed"></b></span><input type="range" min="40" max="300" step="10" data-k="typing.typeSpeed"></label>
+        <label class="f"><span>Deleting speed (ms per letter): <b data-show="typing.deleteSpeed"></b></span><input type="range" min="20" max="250" step="10" data-k="typing.deleteSpeed"></label>
+        <label class="f"><span>Pause before deleting (ms): <b data-show="typing.pause"></b></span><input type="range" min="300" max="5000" step="100" data-k="typing.pause"></label>
+      </div>
+    </section>
+
+    <!-- TEXTS -->
+    <section class="pane" data-pane="texts">
+      <div class="group">
+        <h3>Enter screen</h3>
+        <label class="f"><span>Text</span><input type="text" data-k="enterText" placeholder="Click to enter"></label>
+      </div>
+      <div class="group">
+        <h3>About <button class="btn small" id="addAbout">+ Paragraph</button></h3>
+        <div id="aboutList"></div>
+      </div>
+      <div class="group">
+        <h3>Contact card</h3>
+        <label class="f"><span>Title</span><input type="text" data-k="contact.title"></label>
+        <label class="f"><span>Text</span><input type="text" data-k="contact.text"></label>
+        <label class="f"><span>Button</span><input type="text" data-k="contact.button"></label>
+      </div>
+    </section>
+
+    <!-- STACK -->
+    <section class="pane" data-pane="stack">
+      <div class="group">
+        <h3>Section title</h3>
+        <input type="text" data-k="stackTitle" placeholder="Languages & tools">
+      </div>
+      <div class="group">
+        <h3>Your tools <button class="btn small" id="addTool">+ Custom</button></h3>
+        <div id="stackList"></div>
+      </div>
+      <div class="group">
+        <h3>Quick add</h3>
+        <div class="presets" id="presets"></div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="pane" data-pane="projects">
+      <div class="group">
+        <h3>Projects <button class="btn small" id="addProject">+ Add</button></h3>
+        <div id="projectList"></div>
+        <div class="hint">"Tools" uses the names from the Tools tab, separated by commas. The first one is the big logo on the card.</div>
+      </div>
+    </section>
+
+    <!-- CODE -->
+    <section class="pane" data-pane="code">
+      <div class="group">
+        <h3>Facts</h3>
+        <div class="row">
+          <label class="f grow"><span>Started coding (year)</span><input type="number" data-k="code.since" min="1990" max="2100"></label>
+          <label class="f grow"><span>Favorite</span><input type="text" data-k="code.favorite"></label>
+        </div>
+        <label class="f"><span>Focus</span><input type="text" data-k="code.focus"></label>
+      </div>
+      <div class="group">
+        <h3>Language split <button class="btn small" id="addSplit">+ Add</button></h3>
+        <div id="splitList"></div>
+        <div class="total" id="splitTotal"></div>
+      </div>
+    </section>
+
+    <!-- MUSIC -->
+    <section class="pane" data-pane="music">
+      <div class="group">
+        <h3>Song</h3>
+        <label class="f"><span>Title</span><input type="text" data-k="music.title"></label>
+        <label class="f"><span>Artist</span><input type="text" data-k="music.artist"></label>
+        <label class="f"><span>Starting volume: <b data-show="music.volume"></b>%</span><input type="range" min="0" max="100" step="5" data-k="music.volume"></label>
+        <label class="f"><span>Credit line at the bottom (empty = hidden)</span><input type="text" data-k="music.credit"></label>
+      </div>
+      <div class="group">
+        <h3>Files</h3>
+        <label class="f"><span>Song file</span><input type="text" data-k="music.file" placeholder="music.mp3"></label>
+        <label class="f"><span>Cover / background image</span><input type="text" data-k="music.cover" placeholder="cover.png"></label>
+        <div class="hint">These are file names in your GitHub repo (or full links). To use a new song, upload it to the repo first, then type its name here.</div>
+      </div>
+    </section>
+
+    <!-- EFFECTS -->
+    <section class="pane" data-pane="effects">
+      <div class="group">
+        <h3>Effects</h3>
+        <label class="toggle"><div><b>Snow</b><small>Soft snowflakes falling in the background</small></div>
+          <span class="switch"><input type="checkbox" data-k="effects.snow"><i></i></span></label>
+        <label class="toggle"><div><b>Sparkles</b><small>Little glowing points behind the mouse</small></div>
+          <span class="switch"><input type="checkbox" data-k="effects.sparkles"><i></i></span></label>
+        <label class="toggle"><div><b>Logos at the top</b><small>Drop in when you keep scrolling up at the top</small></div>
+          <span class="switch"><input type="checkbox" data-k="effects.topLogos"><i></i></span></label>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<main>
+  <div class="pbar">
+    <span class="dot"></span><span id="pstatus">Live preview</span><span class="sp"></span>
+    <div class="devices">
+      <button data-dev="desktop" class="on">Desktop</button>
+      <button data-dev="mobile">Phone</button>
+    </div>
+    <a class="btn small" href="index.html" target="_blank" rel="noopener">Open site</a>
+  </div>
+  <div class="frame-wrap"><iframe id="preview" src="index.html?draft=1" title="Preview"></iframe></div>
+</main>
+
+<!-- GitHub connection -->
+<div class="modal" id="modal" hidden>
+  <div class="box">
+    <h2>Connect GitHub to publish</h2>
+    <p class="hint" style="font-size:0.86rem">Publish saves <code>config.js</code> into your repo, and GitHub Pages updates the site in about a minute. The key stays only in this browser.</p>
+    <ol>
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub › New fine-grained token</a></li>
+      <li>Repository access: <b>Only select repositories</b> › your site repo</li>
+      <li>Permissions › Repository › <b>Contents: Read and write</b></li>
+      <li>Generate, copy it, paste it below</li>
+    </ol>
+    <label class="f"><span>Repository (owner/name)</span><input type="text" id="repoIn" placeholder="dwdysmylwb-cpu/genix"></label>
+    <label class="f"><span>Token</span><input type="password" id="tokenIn" placeholder="github_pat_..." autocomplete="off"></label>
+    <div class="actions">
+      <button class="btn primary" id="saveToken">Save</button>
+      <button class="btn danger" id="forgetToken">Remove key</button>
+      <button class="btn" id="closeModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const DRAFT_KEY = 'genixDraft', TOKEN_KEY = 'genixToken', REPO_KEY = 'genixRepo';
+  const DEFAULT_REPO = 'dwdysmylwb-cpu/genix';
+  const clone = o => JSON.parse(JSON.stringify(o));
+
+  // fill in anything missing so every field has something to bind to
+  function withDefaults(c) {
+    c = clone(c || {});
+    c.profile = Object.assign({ nameSource: 'custom', customName: 'Genix', role: '', bio: '', githubUrl: '' }, c.profile);
+    c.typing = Object.assign({ enabled: false, texts: [], typeSpeed: 120, deleteSpeed: 70, pause: 1800, cursor: true }, c.typing);
+    c.contact = Object.assign({ title: '', text: '', button: '' }, c.contact);
+    c.music = Object.assign({ title: '', artist: '', file: 'music.mp3', cover: 'cover.png', volume: 40, credit: '' }, c.music);
+    c.effects = Object.assign({ snow: true, sparkles: true, topLogos: true }, c.effects);
+    c.code = Object.assign({ since: new Date().getFullYear(), favorite: '', focus: '', split: {} }, c.code);
+    c.about = c.about || []; c.stack = c.stack || []; c.projects = c.projects || [];
+    c.enterText = c.enterText ?? 'Click to enter';
+    c.stackTitle = c.stackTitle ?? 'Languages & tools';
+    return c;
+  }
+
+  const LIVE = withDefaults(window.GENIX_CONFIG);
+  let cfg;
+  try { cfg = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch {}
+  cfg = withDefaults(cfg || LIVE);
+
+  const get = (path, o = cfg) => path.split('.').reduce((a, k) => a?.[k], o);
+  const set = (path, v, o = cfg) => { const ks = path.split('.'); const last = ks.pop(); ks.reduce((a, k) => a[k] ??= {}, o)[last] = v; };
+
+  /* ---------- status ---------- */
+  function status(msg, kind) { const s = $('status'); s.textContent = msg; s.className = 'status' + (kind ? ' ' + kind : ''); }
+  function markDraft() {
+    const dirty = JSON.stringify(cfg) !== JSON.stringify(LIVE);
+    $('draftTag').textContent = dirty ? '· unpublished changes' : '· up to date';
+  }
+
+  /* ---------- live preview ---------- */
+  let reloadTimer;
+  function changed() {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(cfg));
+    markDraft();
+    $('pstatus').textContent = 'Updating…';
+    clearTimeout(reloadTimer);
+    reloadTimer = setTimeout(() => {
+      $('preview').contentWindow.location.reload();
+      $('pstatus').textContent = 'Live preview';
+    }, 350);
+  }
+
+  /* ---------- simple fields: data-k="path" ---------- */
+  function bindSimple() {
+    document.querySelectorAll('[data-k]').forEach(el => {
+      const k = el.dataset.k, v = get(k);
+      if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? '';
+      const show = document.querySelector(`[data-show="${k}"]`); if (show) show.textContent = v;
+      el.oninput = el.onchange = () => {
+        let val = el.type === 'checkbox' ? el.checked : (el.type === 'number' || el.type === 'range') ? +el.value : el.value;
+        set(k, val);
+        const show = document.querySelector(`[data-show="${k}"]`); if (show) show.textContent = val;
+        changed();
+      };
+    });
+  }
+
+  /* ---------- list helpers ---------- */
+  const ICON = {
+    up:   '<svg viewBox="0 0 24 24"><path d="M12 6l-6 6 1.4 1.4L11 9.8V18h2V9.8l3.6 3.6L18 12z"/></svg>',
+    down: '<svg viewBox="0 0 24 24"><path d="M12 18l6-6-1.4-1.4-3.6 3.6V6h-2v8.2l-3.6-3.6L6 12z"/></svg>',
+    del:  '<svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 9h12l-1 12H7L6 9z"/></svg>'
+  };
+  function headBtns(i, len) {
+    return `<button class="icon-btn" data-act="up" ${i === 0 ? 'disabled' : ''} title="Move up">${ICON.up}</button>
+            <button class="icon-btn" data-act="down" ${i === len - 1 ? 'disabled' : ''} title="Move down">${ICON.down}</button>
+            <button class="icon-btn del" data-act="del" title="Remove">${ICON.del}</button>`;
+  }
+  function listActions(container, arr, rerender) {
+    container.onclick = e => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const i = +b.closest('[data-i]').dataset.i;
+      if (b.dataset.act === 'del') arr.splice(i, 1);
+      if (b.dataset.act === 'up' && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+      if (b.dataset.act === 'down' && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
+      rerender(); changed();
+    };
+  }
+
+  /* typing texts */
+  function renderTyping() {
+    const L = $('typingList'), arr = cfg.typing.texts;
+    L.innerHTML = arr.map((t, i) => `<div class="row" data-i="${i}" style="margin-bottom:8px">
+      <input type="text" class="grow" value="${esc(t)}" placeholder="Text">${headBtns(i, arr.length)}</div>`).join('') || '<div class="hint">No texts yet.</div>';
+    L.querySelectorAll('input').forEach((inp, i) => inp.oninput = () => { arr[i] = inp.value; changed(); });
+    listActions(L, arr, renderTyping);
+  }
+  $('addTyping').onclick = () => { cfg.typing.texts.push(''); renderTyping(); changed(); $('typingList').querySelector('[data-i]:last-child input')?.focus(); };
+
+  /* about paragraphs */
+  function renderAbout() {
+    const L = $('aboutList'), arr = cfg.about;
+    L.innerHTML = arr.map((t, i) => `<div class="item" data-i="${i}">
+      <div class="item-head"><span class="num">Paragraph ${i + 1}</span><span class="sp"></span>${headBtns(i, arr.length)}</div>
+      <textarea rows="3">${esc(t)}</textarea></div>`).join('');
+    L.querySelectorAll('textarea').forEach((ta, i) => ta.oninput = () => { arr[i] = ta.value; changed(); });
+    listActions(L, arr, renderAbout);
+  }
+  $('addAbout').onclick = () => { cfg.about.push(''); renderAbout(); changed(); };
+
+  /* tools */
+  const DEV = 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/';
+  const SI = 'https://cdn.simpleicons.org/';
+  const PRESETS = [
+    ['Java', '#f89820', DEV + 'java/java-original.svg'], ['Python', '#3776ab', DEV + 'python/python-original.svg'],
+    ['HTML', '#e34f26', DEV + 'html5/html5-original.svg'], ['CSS', '#1572b6', DEV + 'css3/css3-original.svg'],
+    ['JavaScript', '#f7df1e', DEV + 'javascript/javascript-original.svg'], ['TypeScript', '#3178c6', DEV + 'typescript/typescript-original.svg'],
+    ['React', '#61dafb', DEV + 'react/react-original.svg'], ['Node.js', '#5fa04e', DEV + 'nodejs/nodejs-original.svg'],
+    ['C', '#a8b9cc', DEV + 'c/c-original.svg'], ['C++', '#00599c', DEV + 'cplusplus/cplusplus-original.svg'],
+    ['C#', '#9b4f96', DEV + 'csharp/csharp-original.svg'], ['Lua', '#2c2d72', DEV + 'lua/lua-original.svg'],
+    ['Go', '#00add8', DEV + 'go/go-original.svg'], ['Rust', '#ffffff', SI + 'rust/white'],
+    ['Kotlin', '#7f52ff', DEV + 'kotlin/kotlin-original.svg'], ['PHP', '#777bb4', DEV + 'php/php-original.svg'],
+    ['Claude', '#d97757', SI + 'claude'], ['VS Code', '#007acc', DEV + 'vscode/vscode-original.svg'],
+    ['IntelliJ', '#fe315d', DEV + 'intellij/intellij-original.svg'], ['Git', '#f05032', DEV + 'git/git-original.svg'],
+    ['GitHub', '#ffffff', SI + 'github/white'], ['Discord', '#5865f2', SI + 'discord/white'],
+    ['Docker', '#2496ed', DEV + 'docker/docker-original.svg'], ['Linux', '#fcc624', DEV + 'linux/linux-original.svg'],
+    ['MySQL', '#4479a1', DEV + 'mysql/mysql-original.svg'], ['SQLite', '#0f80cc', DEV + 'sqlite/sqlite-original.svg'],
+    ['MongoDB', '#47a248', DEV + 'mongodb/mongodb-original.svg'], ['Firebase', '#ffca28', DEV + 'firebase/firebase-plain.svg'],
+    ['Tailwind', '#06b6d4', DEV + 'tailwindcss/tailwindcss-original.svg'], ['Figma', '#f24e1e', DEV + 'figma/figma-original.svg'],
+    ['Photoshop', '#31a8ff', DEV + 'photoshop/photoshop-original.svg'], ['Blender', '#f5792a', DEV + 'blender/blender-original.svg'],
+    ['Unity', '#ffffff', DEV + 'unity/unity-original.svg'], ['Roblox Studio', '#ffffff', SI + 'robloxstudio/white'],
+    ['Android', '#3ddc84', DEV + 'android/android-original.svg'], ['Vercel', '#ffffff', SI + 'vercel/white'],
+    ['Cloudflare', '#f38020', SI + 'cloudflare'], ['Notion', '#ffffff', SI + 'notion/white'],
+  ];
+  function renderStack() {
+    const L = $('stackList'), arr = cfg.stack;
+    L.innerHTML = arr.map((s, i) => `<div class="item" data-i="${i}">
+      <div class="item-head"><img class="logo-prev" src="${esc(s.logo)}" alt=""><b>${esc(s.name) || 'New tool'}</b><span class="sp"></span>${headBtns(i, arr.length)}</div>
+      <div class="row" style="margin-bottom:8px"><input type="text" class="grow" data-f="name" value="${esc(s.name)}" placeholder="Name">
+        <input type="color" data-f="color" value="${/^#[0-9a-f]{6}$/i.test(s.color) ? s.color : '#ffffff'}" title="Glow color"></div>
+      <input type="url" data-f="logo" value="${esc(s.logo)}" placeholder="Logo image link (.svg / .png)"></div>`).join('');
+    L.querySelectorAll('.item').forEach((box, i) => box.querySelectorAll('[data-f]').forEach(inp => inp.oninput = () => {
+      arr[i][inp.dataset.f] = inp.value;
+      if (inp.dataset.f === 'logo') box.querySelector('.logo-prev').src = inp.value;
+      if (inp.dataset.f === 'name') box.querySelector('b').textContent = inp.value || 'New tool';
+      changed();
+    }));
+    listActions(L, arr, renderStack);
+    renderPresets();
+  }
+  function renderPresets() {
+    const have = new Set(cfg.stack.map(s => s.name.toLowerCase()));
+    $('presets').innerHTML = PRESETS.filter(p => !have.has(p[0].toLowerCase()))
+      .map(p => `<button data-p="${esc(p[0])}"><img src="${esc(p[2])}" alt="">${esc(p[0])}</button>`).join('') || '<div class="hint">You already have every quick-add tool.</div>';
+  }
+  $('presets').onclick = e => {
+    const b = e.target.closest('[data-p]'); if (!b) return;
+    const p = PRESETS.find(x => x[0] === b.dataset.p);
+    cfg.stack.push({ name: p[0], color: p[1], logo: p[2] });
+    renderStack(); changed();
+  };
+  $('addTool').onclick = () => { cfg.stack.push({ name: '', color: '#ffffff', logo: '' }); renderStack(); changed(); };
+
+  /* projects */
+  function renderProjects() {
+    const L = $('projectList'), arr = cfg.projects;
+    L.innerHTML = arr.map((p, i) => `<div class="item" data-i="${i}">
+      <div class="item-head"><span class="num">#${i + 1}</span><b>${esc(p.title) || 'New project'}</b><span class="sp"></span>${headBtns(i, arr.length)}</div>
+      <label class="f"><span>Title</span><input type="text" data-f="title" value="${esc(p.title)}"></label>
+      <label class="f"><span>Description</span><textarea data-f="desc" rows="2">${esc(p.desc)}</textarea></label>
+      <label class="f"><span>Tools (comma separated)</span><input type="text" data-f="tech" value="${esc((p.tech || []).join(', '))}" placeholder="Python, Claude"></label>
+      <label class="f"><span>Link (optional, makes the card clickable)</span><input type="url" data-f="url" value="${esc(p.url)}" placeholder="https://..."></label>
+    </div>`).join('');
+    L.querySelectorAll('.item').forEach((box, i) => box.querySelectorAll('[data-f]').forEach(inp => inp.oninput = () => {
+      const f = inp.dataset.f;
+      arr[i][f] = f === 'tech' ? inp.value.split(',').map(s => s.trim()).filter(Boolean) : inp.value;
+      if (f === 'title') box.querySelector('.item-head b').textContent = inp.value || 'New project';
+      changed();
+    }));
+    listActions(L, arr, renderProjects);
+  }
+  $('addProject').onclick = () => { cfg.projects.push({ title: 'New project', desc: '', tech: [], url: '' }); renderProjects(); changed(); };
+
+  /* language split (stored as an object, edited as rows) */
+  let splitRows = [];
+  function loadSplit() { splitRows = Object.entries(cfg.code.split || {}).map(([n, p]) => ({ n, p })); }
+  function saveSplit() { cfg.code.split = Object.fromEntries(splitRows.filter(r => r.n.trim()).map(r => [r.n.trim(), +r.p || 0])); }
+  function renderSplit() {
+    const L = $('splitList');
+    L.innerHTML = splitRows.map((r, i) => `<div class="row" data-i="${i}" style="margin-bottom:8px">
+      <input type="text" class="grow" data-f="n" value="${esc(r.n)}" placeholder="Language (same name as in Tools)">
+      <input type="number" data-f="p" value="${r.p}" min="0" max="100" style="width:80px">
+      ${headBtns(i, splitRows.length)}</div>`).join('');
+    L.querySelectorAll('[data-f]').forEach(inp => inp.oninput = () => {
+      const i = +inp.closest('[data-i]').dataset.i;
+      splitRows[i][inp.dataset.f] = inp.dataset.f === 'p' ? +inp.value : inp.value;
+      saveSplit(); total(); changed();
+    });
+    listActions(L, splitRows, () => { saveSplit(); renderSplit(); });
+    total();
+  }
+  function total() {
+    const t = splitRows.reduce((a, r) => a + (+r.p || 0), 0);
+    $('splitTotal').textContent = `Total: ${t}%` + (t !== 100 ? ' (should add up to 100)' : '');
+    $('splitTotal').className = 'total' + (t !== 100 ? ' bad' : '');
+  }
+  $('addSplit').onclick = () => { splitRows.push({ n: '', p: 0 }); renderSplit(); };
+
+  /* ---------- tabs ---------- */
+  $('tabs').onclick = e => {
+    const b = e.target.closest('[data-tab]'); if (!b) return;
+    document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.dataset.pane === b.dataset.tab));
+  };
+  document.querySelectorAll('.devices button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.devices button').forEach(x => x.classList.toggle('on', x === b));
+    $('preview').classList.toggle('mobile', b.dataset.dev === 'mobile');
+  });
+
+  /* ---------- output file ---------- */
+  const fileText = () => 'window.GENIX_CONFIG = ' + JSON.stringify(cfg, null, 2) + ';\n';
+
+  $('download').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([fileText()], { type: 'text/javascript' }));
+    a.download = 'config.js'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    status('Downloaded config.js. Replace the one in your repo with it.', 'ok');
+  };
+
+  $('discard').onclick = () => {
+    if (!confirm('Throw away all unpublished changes and go back to what is live?')) return;
+    localStorage.removeItem(DRAFT_KEY);
+    cfg = withDefaults(LIVE); renderAll(); changed();
+    status('Back to the live version.', 'ok');
+  };
+
+  /* ---------- GitHub publish ---------- */
+  function openModal() {
+    $('repoIn').value = localStorage.getItem(REPO_KEY) || DEFAULT_REPO;
+    $('tokenIn').value = '';
+    $('tokenIn').placeholder = localStorage.getItem(TOKEN_KEY) ? 'A key is saved. Paste a new one to replace it.' : 'github_pat_...';
+    $('modal').hidden = false;
+  }
+  $('settings').onclick = openModal;
+  $('closeModal').onclick = () => $('modal').hidden = true;
+  $('saveToken').onclick = () => {
+    if ($('repoIn').value.trim()) localStorage.setItem(REPO_KEY, $('repoIn').value.trim());
+    if ($('tokenIn').value.trim()) localStorage.setItem(TOKEN_KEY, $('tokenIn').value.trim());
+    $('modal').hidden = true;
+    status('GitHub connection saved in this browser.', 'ok');
+  };
+  $('forgetToken').onclick = () => { localStorage.removeItem(TOKEN_KEY); $('modal').hidden = true; status('Key removed from this browser.'); };
+
+  function toBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  $('publish').onclick = async () => {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) { openModal(); return; }
+    const repo = localStorage.getItem(REPO_KEY) || DEFAULT_REPO;
+    const api = `https://api.github.com/repos/${repo}/contents/config.js`;
+    const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+    $('publish').disabled = true;
+    status('Publishing…');
+    try {
+      let sha;
+      const cur = await fetch(api, { headers, cache: 'no-store' });
+      if (cur.ok) sha = (await cur.json()).sha;
+      else if (cur.status !== 404) throw new Error(cur.status === 401 ? 'The GitHub key is wrong or expired.' : `GitHub said ${cur.status}.`);
+      const res = await fetch(api, {
+        method: 'PUT', headers,
+        body: JSON.stringify({ message: 'Update site from the editor', content: toBase64(fileText()), sha })
+      });
+      if (!res.ok) {
+        const why = res.status === 403 || res.status === 404 ? 'The key has no write access to this repo (needs Contents: Read and write).' : `GitHub said ${res.status}.`;
+        throw new Error(why);
+      }
+      Object.assign(LIVE, clone(cfg));
+      markDraft();
+      status('Published! The live site updates in about a minute.', 'ok');
+    } catch (err) {
+      status('Could not publish: ' + err.message, 'bad');
+    } finally {
+      $('publish').disabled = false;
+    }
+  };
+
+  /* ---------- start ---------- */
+  function renderAll() { bindSimple(); renderTyping(); renderAbout(); renderStack(); renderProjects(); loadSplit(); renderSplit(); markDraft(); }
+  renderAll();
+  // make sure the preview shows this draft
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(cfg));
+  sessionStorage.removeItem('genixPreviewY');
+  $('preview').src = 'index.html?draft=1';
+</script>
+</body>
+</html>

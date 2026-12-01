@@ -29,6 +29,7 @@
     min-height: 100vh;
   }
   body.locked { overflow: hidden; }
+  [hidden] { display: none !important; }
   a { color: inherit; text-decoration: none; }
   ::selection { background: var(--white); color: var(--bg); }
 
@@ -175,6 +176,12 @@
   .pfp img.d { position: absolute; inset: -11%; width: 122%; height: 122%; display: none; pointer-events: none; }
   .who h1 { font-size: 1.9rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
   .name-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .who h1 { min-height: 1.1em; }
+  .tcaret {
+    display: inline-block; width: 2px; height: 0.85em; margin-left: 4px; vertical-align: -0.06em;
+    background: currentColor; border-radius: 1px; animation: tblink 1s steps(1) infinite;
+  }
+  @keyframes tblink { 50% { opacity: 0; } }
   .uname {
     display: inline-flex; align-items: center; gap: 6px;
     border: 0; background: none; padding: 0;
@@ -312,7 +319,7 @@
   /* the song cover, blown up and blurred, tints the card from behind */
   .p-ambient {
     position: absolute; inset: -40%; z-index: 0; pointer-events: none;
-    background: url(cover.png) center / cover;
+    background: var(--cover-url, url(cover.png)) center / cover;
     filter: blur(38px) saturate(1.5);
     opacity: 0.35; transition: opacity 1.2s ease;
   }
@@ -338,7 +345,7 @@
   }
   .vinyl i::after {
     content: ""; position: absolute; inset: 22px; border-radius: 50%;
-    background: url(cover.png) center / cover;
+    background: var(--cover-url, url(cover.png)) center / cover;
   }
   .player.on .vinyl i { animation-play-state: running; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -544,14 +551,14 @@
 </head>
 <body class="locked">
 
-  <div class="bg"><img src="cover.png" alt=""></div>
+  <div class="bg"><img id="bgImg" src="cover.png" alt=""></div>
   <canvas id="snow"></canvas>
   <canvas id="sparks"></canvas>
   <div class="grain"></div>
   <audio id="music" src="music.mp3" loop preload="auto"></audio>
 
   <div id="enter" class="pre" role="button" tabindex="0" aria-label="Click to enter the site">
-    <span class="enter-text">Click to enter</span>
+    <span class="enter-text" id="enterText">Click to enter</span>
   </div>
   <div class="vol-wrap" id="volWrap">
     <div class="vol" id="vol">
@@ -609,7 +616,7 @@
                   <path d="M16 1.8a3 3 0 0 1 1.5.4l10.3 6a3 3 0 0 1 1.5 2.6v11.4a3 3 0 0 1-1.5 2.6l-10.3 6a3 3 0 0 1-3 0l-10.3-6a3 3 0 0 1-1.5-2.6V10.8a3 3 0 0 1 1.5-2.6l10.3-6a3 3 0 0 1 1.5-.4z" fill="none" stroke="#a9ccff" stroke-opacity=".6" stroke-width="1"/>
                   <path d="M12.2 11.6L8 16l4.2 4.4M19.8 11.6L24 16l-4.2 4.4M17.4 10.4l-2.8 11.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
-                AI Developer
+                <span id="roleText">AI Developer</span>
               </span>
             </div>
             <div class="live" id="live" hidden>
@@ -619,13 +626,13 @@
             </div>
           </div>
         </div>
-        <p class="intro">I build <b>AI tools, bots and apps</b> in Java, Python and HTML, working side by side with Claude to turn ideas into real things.</p>
+        <p class="intro" id="bio">I build <b>AI tools, bots and apps</b> in Java, Python and HTML, working side by side with Claude to turn ideas into real things.</p>
         <div class="links">
-          <a class="btn solid" href="https://discord.com/users/1431003246587023466" target="_blank" rel="noopener">
+          <a class="btn solid" id="discordBtn" href="https://discord.com/users/1431003246587023466" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.8 19.8 0 0 0 6 3l1.3-2a12.7 12.7 0 0 1-2-1l.5-.4a14 14 0 0 0 12.2 0l.5.4-2 1 1.3 2a19.7 19.7 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7zM8 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>
             Discord
           </a>
-          <a class="btn" href="https://github.com/" target="_blank" rel="noopener">
+          <a class="btn" id="githubBtn" href="https://github.com/" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
             GitHub
           </a>
@@ -646,8 +653,10 @@
       <!-- about -->
       <div class="card span-2 about">
         <div class="title">About</div>
-        <p>I'm a developer who codes in Java, Python and HTML, and uses AI to build faster. Discord bots, tools, websites, whatever the idea needs.</p>
-        <p>I like moving fast. Prototype with Claude in hours, then clean it up into something solid, simple and reliable.</p>
+        <div id="aboutText">
+          <p>I'm a developer who codes in Java, Python and HTML, and uses AI to build faster. Discord bots, tools, websites, whatever the idea needs.</p>
+          <p>I like moving fast. Prototype with Claude in hours, then clean it up into something solid, simple and reliable.</p>
+        </div>
       </div>
 
       <!-- music -->
@@ -656,12 +665,12 @@
         <div class="track">
           <div class="art">
             <span class="vinyl" aria-hidden="true"><i></i></span>
-            <img class="cover" src="cover.png" alt="snowfall cover">
+            <img class="cover" id="coverImg" src="cover.png" alt="Song cover">
           </div>
           <div class="meta">
             <div class="np"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span id="npText">Paused</span></div>
-            <div class="song">snowfall</div>
-            <div class="artist">øneheart x reidenshi</div>
+            <div class="song" id="songTitle">snowfall</div>
+            <div class="artist" id="songArtist">øneheart x reidenshi</div>
           </div>
         </div>
         <div class="seek" id="seek"><div id="seekFill"></div></div>
@@ -677,7 +686,7 @@
 
       <!-- stack -->
       <div class="card span-3">
-        <div class="title">Languages & tools</div>
+        <div class="title" id="stackTitle">Languages & tools</div>
         <div class="tiles" id="tiles"></div>
       </div>
 
@@ -690,19 +699,19 @@
       <!-- contact -->
       <div class="card span-3 contact">
         <div>
-          <h2>Have an idea?</h2>
-          <p>Bots, tools, websites. Send me a message on Discord.</p>
+          <h2 id="contactTitle">Have an idea?</h2>
+          <p id="contactText">Bots, tools, websites. Send me a message on Discord.</p>
         </div>
-        <a class="c-cta" href="https://discord.com/users/1431003246587023466" target="_blank" rel="noopener">
+        <a class="c-cta" id="contactBtn" href="https://discord.com/users/1431003246587023466" target="_blank" rel="noopener">
           <img src="https://cdn.simpleicons.org/discord/white" alt="">
-          Message me
+          <span id="contactBtnText">Message me</span>
         </a>
       </div>
     </div>
 
     <footer>
-      <span>© <span id="year"></span> Genix</span>
-      <span class="credit">Music: "snowfall" by øneheart &amp; reidenshi. All rights belong to the artists.</span>
+      <span>© <span id="year"></span> <span id="footName">Genix</span></span>
+      <span class="credit" id="credit">Music: "snowfall" by øneheart &amp; reidenshi. All rights belong to the artists.</span>
       <span class="views" id="viewsWrap" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6.5 5 2.7 9.4 1.5 12c1.2 2.6 5 7 10.5 7s9.3-4.4 10.5-7C21.3 9.4 17.5 5 12 5zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>
         <span id="views"></span>
@@ -710,42 +719,78 @@
     </footer>
   </div>
 
+<script src="config.js"></script>
 <script>
-  /* ==================== EDIT ME ==================== */
-  const DISCORD_ID = "1431003246587023466";
+  /* ==================== CONTENT ====================
+     Everything you can change lives in config.js (or use the editor at edit.html).
+     In preview mode (?draft) the editor's unsaved draft is used instead. */
+  const DRAFT = new URLSearchParams(location.search).has('draft');
+  let CFG = window.GENIX_CONFIG || {};
+  if (DRAFT) { try { CFG = JSON.parse(localStorage.getItem('genixDraft')) || CFG; } catch {} }
+  const DISCORD_ID = CFG.discordId || "1431003246587023466";
   const TIMEZONE = "Asia/Jerusalem";
-
-  // "My code" card (edit these to match you)
-  const CODE = {
-    since: 2025,                                  // year you started coding
-    favorite: "Java",
-    focus: "Discord bots & AI tools",
-    split: { Java: 45, Python: 35, HTML: 20 },    // how your time splits between languages (%)
-  };
-
-  const DEV = "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/";
-  const STACK = [
-    { name: "Java",     type: "Language", color: "#f89820", logo: DEV + "java/java-original.svg" },
-    { name: "Python",   type: "Language", color: "#3776ab", logo: DEV + "python/python-original.svg" },
-    { name: "HTML",     type: "Language", color: "#e34f26", logo: DEV + "html5/html5-original.svg" },
-    { name: "Claude",   type: "AI",       color: "#d97757", logo: "https://cdn.simpleicons.org/claude" },
-    { name: "VS Code",  type: "Editor",   color: "#007acc", logo: DEV + "vscode/vscode-original.svg" },
-    { name: "IntelliJ", type: "Editor",   color: "#fe315d", logo: DEV + "intellij/intellij-original.svg" },
-    { name: "Git",      type: "Tool",     color: "#f05032", logo: DEV + "git/git-original.svg" },
-    { name: "GitHub",   type: "Tool",     color: "#ffffff", logo: "https://cdn.simpleicons.org/github/white" },
-    { name: "Discord",  type: "Bots",     color: "#5865f2", logo: "https://cdn.simpleicons.org/discord/white" },
-  ];
-
-  const PROJECTS = [
-    { title: "Discord AI Bot", desc: "A bot that answers questions and helps run the server.", tech: ["Python", "Claude", "Discord"], url: "" },
-    { title: "Java Project",   desc: "Describe one of your Java projects here.",               tech: ["Java", "IntelliJ"],           url: "" },
-    { title: "This site",      desc: "Personal site with live Discord presence and music.",    tech: ["HTML", "VS Code", "Claude"],  url: "" },
-  ];
+  const CODE = CFG.code || { since: 2025, favorite: "", focus: "", split: {} };
+  const STACK = CFG.stack || [];
+  const PROJECTS = CFG.projects || [];
+  const FX = CFG.effects || {};
   /* ================================================= */
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  // **bold** in config text becomes <b>bold</b>
+  const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   $('year').textContent = new Date().getFullYear();
+
+  /* fill the page from the config */
+  (function applyConfig() {
+    const P = CFG.profile || {}, M = CFG.music || {}, C = CFG.contact || {};
+    const discordUrl = `https://discord.com/users/${DISCORD_ID}`;
+    if (P.role != null) $('roleText').textContent = P.role;
+    if (P.bio != null) $('bio').innerHTML = rich(P.bio);
+    if (P.githubUrl) $('githubBtn').href = P.githubUrl;
+    $('githubBtn').hidden = !P.githubUrl;
+    $('discordBtn').href = $('contactBtn').href = discordUrl;
+    if (P.customName) { $('name').textContent = P.customName; $('footName').textContent = P.customName; document.title = P.customName; }
+    if (CFG.enterText) $('enterText').textContent = CFG.enterText;
+    if (Array.isArray(CFG.about)) $('aboutText').innerHTML = CFG.about.filter(Boolean).map(p => `<p>${rich(p)}</p>`).join('');
+    if (C.title != null) $('contactTitle').textContent = C.title;
+    if (C.text != null) $('contactText').textContent = C.text;
+    if (C.button != null) $('contactBtnText').textContent = C.button;
+    if (CFG.stackTitle) $('stackTitle').textContent = CFG.stackTitle;
+    if (M.title != null) $('songTitle').textContent = M.title;
+    if (M.artist != null) $('songArtist').textContent = M.artist;
+    if (M.credit != null) $('credit').textContent = M.credit;
+    $('credit').hidden = !M.credit;
+    if (M.file) $('music').src = M.file;
+    if (M.cover) {
+      $('coverImg').src = $('bgImg').src = M.cover;
+      document.querySelector('.player').style.setProperty('--cover-url', `url("${M.cover.replace(/"/g, '%22')}")`);
+    }
+    if (M.volume != null) {
+      const v = Math.max(0, Math.min(100, +M.volume));
+      $('volRange').value = v; $('vfill').style.width = v + '%'; $('volPct').textContent = v;
+    }
+  })();
+
+  /* name types out letter by letter, then deletes, cycling through the texts */
+  const T = CFG.typing || {};
+  const typingTexts = (T.texts || []).map(s => String(s).trim()).filter(Boolean);
+  const typingOn = !!T.enabled && typingTexts.length > 0;
+  if (typingOn) {
+    const el = $('name');
+    el.innerHTML = '<span id="nameType"></span>' + (T.cursor === false ? '' : '<span class="tcaret"></span>');
+    const out = $('nameType');
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    (async () => {
+      for (let i = 0; ; i = (i + 1) % typingTexts.length) {
+        const word = typingTexts[i];
+        for (let k = 1; k <= word.length; k++) { out.textContent = word.slice(0, k); await sleep(T.typeSpeed || 120); }
+        await sleep(T.pause || 1800);
+        for (let k = word.length - 1; k >= 0; k--) { out.textContent = word.slice(0, k); await sleep(T.deleteSpeed || 70); }
+        await sleep(450);
+      }
+    })();
+  }
 
   /* enter (mouse, Enter or Space) */
   $('enter').addEventListener('keydown', e => {
@@ -766,6 +811,17 @@
     startReveal();
     setTimeout(() => $('enter')?.remove(), 1900);
   }, { once: true });
+
+  /* editor preview (?draft): skip the enter screen and the music, keep the scroll position between reloads */
+  if (DRAFT) {
+    $('enter').remove();
+    document.body.classList.remove('locked');
+    document.body.classList.add('entered');
+    startReveal();
+    const y = +sessionStorage.getItem('genixPreviewY') || 0;
+    if (y) requestAnimationFrame(() => scrollTo(0, y));
+    addEventListener('scroll', () => sessionStorage.setItem('genixPreviewY', scrollY), { passive: true });
+  }
 
   /* reveal cards as they scroll into view */
   function startReveal() {
@@ -1002,7 +1058,7 @@
     requestAnimationFrame(snow);
   }
   addEventListener('resize', sizeSnow);
-  sizeSnow(); snow();
+  if (FX.snow !== false) { sizeSnow(); snow(); } else sc.style.display = 'none';
 
   /* ---------- sparkle trail behind the cursor ----------
      Little four-point stars that pop out where the mouse moves, twinkle,
@@ -1017,6 +1073,7 @@
   sizeSparks(); addEventListener('resize', sizeSparks);
   let lastSX = null, lastSY = null;
   addEventListener('mousemove', e => {
+    if (FX.sparkles === false) return;
     // only every ~70px of movement, one sparkle at a time, a handful on screen at most
     if (lastSX !== null && Math.hypot(e.clientX - lastSX, e.clientY - lastSY) < 70) return;
     lastSX = e.clientX; lastSY = e.clientY;
@@ -1189,6 +1246,7 @@
      overlapping a little. They barely move: a few pixels against the mouse and a very
      slow float. They belong to the top of the page, so they scroll away with it. */
   const peek = $('peek');
+  if (FX.topLogos === false) peek.style.display = 'none';
   // left %, size px, tilt, how far it sinks above the top edge (0..1 of its size), stacking order
   const SPOTS = [
     [5,  104, -16, 0.46, 2], [16, 88,  12, 0.40, 3], [27, 116, -6, 0.50, 1],
@@ -1246,7 +1304,10 @@
   function render(d) {
     const u = d.discord_user;
     $('avatar').src = avatarUrl(u);
-    $('name').textContent = u.global_name || u.display_name || u.username;
+    // the Discord name is only used when the config asks for it and the typing effect is off
+    if (!typingOn && (CFG.profile?.nameSource === 'discord' || !CFG.profile?.customName)) {
+      $('name').textContent = u.global_name || u.display_name || u.username;
+    }
     if (u.avatar_decoration_data?.asset) {
       $('deco').src = `https://cdn.discordapp.com/avatar-decoration-presets/${u.avatar_decoration_data.asset}.png?size=160&passthrough=true`;
       $('deco').style.display = 'block';
