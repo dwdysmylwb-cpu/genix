@@ -975,7 +975,7 @@
 
       <!-- projects: a fanned deck, click a card to bring it to the front (filled by script) -->
       <div class="card span-3 work" id="work">
-        <div class="title">Projects</div>
+        <div class="title">Portfolio</div>
         <div class="deck" id="deck"></div>
         <div class="deck-hint">Swipe to see more</div>
       </div>
@@ -1519,7 +1519,7 @@
   /* ---------- scroll rail ---------- */
   const RAIL = [
     ['Profile', '.profile'], ['About & music', '.about'], ['Tools', '.card.span-3:not(.work):not(.contact)'],
-    ['Projects', '#work'], ['Contact', '.contact'], ['Say hi', '#outro']
+    ['Portfolio', '#work'], ['Contact', '.contact'], ['Say hi', '#outro']
   ];
   const rail = $('rail');
   const ticks = RAIL.map(([label, sel]) => {
