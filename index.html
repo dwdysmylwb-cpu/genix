@@ -1612,7 +1612,7 @@
     const IL = [34.9, 31.5], HOME = { lat: 31.964, lon: 34.804 };       // Rishon LeZion
     let d3, topoLib, land, borders, israel, ilBorder, proj, path, hiRes = null;
     let pts = null;                       // every dot: lon, lat, brightness, size, israel?, and its push offset
-    let rot = [-IL[0], -IL[1] + 6], vel = [0, 0], zoom = 1, zoomTo = 1, dragging = false, raf = 0, isOpen = false, intro = null;
+    let rot = [-IL[0], -IL[1] + 6], rotT = rot.slice(), vel = [0, 0], zoom = 1, zoomTo = 1, dragging = false, raf = 0, isOpen = false, intro = null;
     let W = 0, H = 0, baseR = 0, mx = -1e4, my = -1e4;
 
     async function load() {
@@ -1720,13 +1720,27 @@
         drawSet(bright, 1, '#ffffff');
         g.globalAlpha = 1;
       }
-      // Rishon LeZion: a dot with a ring pulsing out of it
-      if (d3.geoDistance([HOME.lon, HOME.lat], [-rot[0], -rot[1]]) < Math.PI / 2) {
+      // Rishon LeZion: a white label floating above it, with a little arrow pointing down at the spot
+      const dist = d3.geoDistance([HOME.lon, HOME.lat], [-rot[0], -rot[1]]);
+      if (dist < Math.PI / 2) {
         const [x, y] = proj([HOME.lon, HOME.lat]);
-        const k = (t / 1800) % 1;
-        g.strokeStyle = `rgba(255,255,255,${0.8 * (1 - k)})`; g.lineWidth = 1.2;
-        g.beginPath(); g.arc(x, y, 5 + k * 22, 0, 7); g.stroke();
-        g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 3.4, 0, 7); g.fill();
+        const show = Math.min(1, (Math.PI / 2 - dist) / 0.35);          // fades out as it turns away
+        const bob = Math.sin(t / 700) * 2.5;
+        const text = 'Israel, Rishon LeZion';
+        g.font = '600 13px Geist, system-ui, sans-serif';
+        const tw = g.measureText(text).width, bw = tw + 22, bh = 28, tip = 8;
+        const bx = x - bw / 2, by = y - 14 - tip - bh + bob;
+        g.globalAlpha = show;
+        g.save(); g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 14; g.shadowOffsetY = 4;
+        g.fillStyle = '#f4f4f5';
+        g.beginPath(); g.roundRect(bx, by, bw, bh, 9); g.fill();
+        g.beginPath(); g.moveTo(x - 7, by + bh - 1); g.lineTo(x, by + bh + tip); g.lineTo(x + 7, by + bh - 1); g.closePath(); g.fill();
+        g.restore();
+        g.fillStyle = '#141416'; g.textBaseline = 'middle'; g.textAlign = 'center';
+        g.fillText(text, x, by + bh / 2 + 0.5);
+        g.textAlign = 'start';
+        g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill();
+        g.globalAlpha = 1;
       }
     }
 
@@ -1734,12 +1748,18 @@
       raf = 0;
       if (!isOpen || !proj) return;
       if (intro) {
-        const k = Math.min(1, (t - intro.t0) / 1400), e = 1 - Math.pow(1 - k, 3);
+        const k = Math.min(1, (t - intro.t0) / 1800), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
         rot = [intro.from[0] + (intro.to[0] - intro.from[0]) * e, intro.from[1] + (intro.to[1] - intro.from[1]) * e];
+        rotT = rot.slice();
         if (k >= 1) intro = null;
-      } else if (!dragging) {
-        rot[0] += vel[0]; rot[1] = Math.max(-75, Math.min(75, rot[1] + vel[1]));
-        vel = [vel[0] * 0.9, vel[1] * 0.8];
+      } else {
+        // after letting go it keeps drifting a little and slows down gently
+        if (!dragging) {
+          rotT[0] += vel[0]; rotT[1] = Math.max(-70, Math.min(70, rotT[1] + vel[1]));
+          vel = [vel[0] * 0.95, vel[1] * 0.9];
+        }
+        // the globe glides after where the mouse put it, so it never jumps
+        rot[0] += (rotT[0] - rot[0]) * 0.09; rot[1] += (rotT[1] - rot[1]) * 0.09;
       }
       zoom += (zoomTo - zoom) * 0.12;
       draw(t);
@@ -1752,18 +1772,20 @@
       if (!fromSide) from[0] = to[0] + (((from[0] - to[0]) % 360 + 540) % 360 - 180);
       intro = { t0: performance.now(), from, to }; vel = [0, 0];
     }
+    const flyHome = () => { if (!intro) home(false); };
 
     let px = 0, py = 0;
-    cv.addEventListener('pointerdown', e => { dragging = true; intro = null; px = e.clientX; py = e.clientY; vel = [0, 0]; cv.setPointerCapture(e.pointerId); cv.classList.add('grab'); });
+    cv.addEventListener('pointerdown', e => { dragging = true; if (intro) { intro = null; rotT = rot.slice(); } px = e.clientX; py = e.clientY; vel = [0, 0]; cv.setPointerCapture(e.pointerId); cv.classList.add('grab'); });
     cv.addEventListener('pointermove', e => {
       mx = e.clientX; my = e.clientY;
       if (!dragging) return;
-      const k = 90 / (baseR * zoom);
+      // slower than the mouse: half a degree of turn per few pixels
+      const k = 45 / (baseR * zoom);
       const dx = (e.clientX - px) * k, dy = (e.clientY - py) * k;
       px = e.clientX; py = e.clientY;
-      rot[0] += dx; rot[1] = Math.max(-75, Math.min(75, rot[1] - dy));
-      const cap = v => Math.max(-2.5, Math.min(2.5, v));
-      vel = [cap(dx) * 0.6, cap(-dy) * 0.3];
+      rotT[0] += dx; rotT[1] = Math.max(-70, Math.min(70, rotT[1] - dy));
+      const cap = v => Math.max(-0.8, Math.min(0.8, v));
+      vel = [cap(dx) * 0.5, cap(-dy) * 0.25];
     });
     const stop = () => { dragging = false; cv.classList.remove('grab'); };
     cv.addEventListener('pointerup', stop); cv.addEventListener('pointercancel', stop);
@@ -1772,7 +1794,7 @@
       e.preventDefault();
       zoomTo = Math.max(1, Math.min(28, zoomTo * Math.exp(-e.deltaY * 0.0016)));
       if (zoomTo > 2.5) loadHiRes();
-      if (e.deltaY < 0 && zoomTo > 1.4 && !dragging) home(false);
+      if (e.deltaY < 0 && zoomTo > 1.4 && !dragging) flyHome();
     }, { passive: false });
 
     async function weather() {
