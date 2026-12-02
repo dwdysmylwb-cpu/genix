@@ -121,13 +121,16 @@
       inset 0 -1px 0 rgba(255,255,255,0.03),
       0 20px 50px rgba(0,0,0,0.3);
     transition: background 0.3s, border-color 0.3s;
-    opacity: 0;
-    filter: blur(10px);
-    transform: translateX(var(--from, -120px)) translateY(30px) scale(0.96);
+    /* one transform recipe for every state (hidden, shown, tilted) so the browser can
+       animate between them smoothly instead of falling back to matrix interpolation */
+    --tx: 0px; --ty: 0px; --s: 1;
+    transform: perspective(1000px) translate3d(var(--tx), var(--ty), 0) scale(var(--s)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    will-change: transform, opacity;
   }
+  .card:not(.in) { opacity: 0; --tx: var(--from, -50px); --ty: 28px; --s: 0.97; }
   .card.in {
-    opacity: 1; filter: none; transform: none;
-    transition: opacity 0.9s ease, filter 0.9s ease, transform 1.1s cubic-bezier(.16,1,.3,1), background 0.3s, border-color 0.3s;
+    opacity: 1;
+    transition: opacity 0.8s ease, transform 1.1s cubic-bezier(.22,1,.36,1), background 0.3s, border-color 0.3s;
   }
 
   /* ---------- volume (top left) ---------- */
@@ -178,7 +181,6 @@
   .vol .pct { font-size: 0.68rem; color: #a9b2bd; font-variant-numeric: tabular-nums; }
   .card:hover { border-color: rgba(255,255,255,0.24); }
   /* 3D tilt toward the mouse (set from JS through --rx / --ry) */
-  .card.in { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
   .card.in.tilting { transition: transform 0.18s ease-out, background 0.3s, border-color 0.3s; }
   .card.in.settling { transition: transform 0.9s cubic-bezier(.22,1,.36,1), background 0.3s, border-color 0.3s; }
   /* soft glare on the glass that follows the mouse */
@@ -582,7 +584,7 @@
     .bento { gap: 12px; }
     .card { padding: 22px 20px; border-radius: 20px; }
     /* cards rise up into place instead of sliding in from the sides */
-    .card:not(.in) { transform: translateY(26px) scale(0.97); }
+    .card:not(.in) { --tx: 0px; --ty: 26px; }
 
     .who { gap: 14px; }
     .pfp { width: 64px; height: 64px; }
@@ -874,7 +876,8 @@
     document.body.classList.remove('locked');
     document.body.classList.add('entered');
     fadeIn(); music.play().catch(() => {});
-    startReveal();
+    // let the frosted screen open a little first, so the two animations don't fight for frames
+    setTimeout(startReveal, 450);
     setTimeout(() => $('enter')?.remove(), 1900);
   }, { once: true });
 
@@ -896,9 +899,9 @@
       entries.forEach(en => {
         if (!en.isIntersecting) return;
         const c = en.target;
-        c.style.transitionDelay = (0.12 + batch++ * 0.09) + 's';
+        c.style.transitionDelay = (0.05 + batch++ * 0.1) + 's';
         c.classList.add('in');
-        setTimeout(() => c.style.transitionDelay = '', 1800);
+        setTimeout(() => c.style.transitionDelay = '', 2000);
         io.unobserve(c);
       });
       clearTimeout(batchTimer);
@@ -1288,7 +1291,7 @@
   document.querySelectorAll('.card').forEach(c => {
     const r = c.getBoundingClientRect();
     const fromLeft = (r.left + r.width / 2) < innerWidth / 2;
-    c.style.setProperty('--from', (fromLeft ? -140 : 140) + 'px');
+    c.style.setProperty('--from', (fromLeft ? -50 : 50) + 'px');
   });
 
   /* copy Discord username */
