@@ -27,12 +27,12 @@ window.GENIX_CONFIG = {
     "button": "Message me"
   },
   "music": {
-    "title": "snowfall",
-    "artist": "øneheart x reidenshi",
-    "file": "music.mp3",
+    "title": "iPhone Kupi",
+    "artist": "Russian song",
+    "file": "iphone-kupi.mp3",
     "cover": "cover.png",
     "volume": 40,
-    "credit": "Music: \"snowfall\" by øneheart & reidenshi. All rights belong to the artists."
+    "credit": "Music: \"iPhone Kupi\". All rights belong to the artists."
   },
   "effects": {
     "snow": true,
