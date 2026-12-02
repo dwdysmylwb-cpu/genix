@@ -1573,6 +1573,100 @@
   new ResizeObserver(() => placeTicks()).observe(document.body);
   placeTicks();
 
+  /* ---------- secret: snowball fight ----------
+     type "snow" (or the Konami code) anywhere on the page. For 30 seconds every click throws
+     a snowball from the bottom of the screen that splats where you clicked. */
+  (function snowballs() {
+    const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+    let keys = [], on = false, endTimer, thrown = 0;
+    const cv = document.createElement('canvas'), g = cv.getContext('2d');
+    cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9000';
+    const toast = document.createElement('div');
+    toast.style.cssText = 'position:fixed;left:50%;top:22px;z-index:9001;transform:translate(-50%,-140%);transition:transform .6s cubic-bezier(.22,1,.36,1);' +
+      'padding:12px 18px;border-radius:14px;background:rgba(20,20,22,.9);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);' +
+      'color:#f4f4f5;font:500 .92rem Geist,system-ui,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.45);white-space:nowrap;pointer-events:none';
+    document.body.append(cv, toast);
+    const say = (text, ms = 2600) => {
+      toast.textContent = text; toast.style.transform = 'translate(-50%,0)';
+      clearTimeout(say.t); if (ms) say.t = setTimeout(() => toast.style.transform = 'translate(-50%,-140%)', ms);
+    };
+    const size = () => { const d = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * d; cv.height = innerHeight * d; g.setTransform(d, 0, 0, d, 0, 0); };
+    size(); addEventListener('resize', size);
+
+    addEventListener('keydown', e => {
+      if (e.target.closest && e.target.closest('input, textarea, select')) return;
+      keys.push(e.key.toLowerCase()); keys = keys.slice(-10);
+      const word = keys.slice(-4).join('');
+      if (word === 'snow' || keys.join(',') === KONAMI.join(',')) { keys = []; start(); }
+    });
+    function start() {
+      on = true; thrown = 0;
+      say('Snowball fight! Click anywhere', 0);
+      clearTimeout(endTimer);
+      endTimer = setTimeout(() => { on = false; say(thrown ? `Nice throwing. ${thrown} snowball${thrown === 1 ? '' : 's'}` : 'Snowball fight over'); }, 30000);
+      if (!raf) raf = requestAnimationFrame(frame);
+    }
+
+    const balls = [], bits = [], splats = [];
+    addEventListener('pointerdown', e => {
+      if (!on) return;
+      thrown++;
+      say(`Snowball fight! ${thrown} thrown`, 0);
+      const sx = innerWidth * (0.3 + Math.random() * 0.4), sy = innerHeight + 20;
+      balls.push({ sx, sy, x: sx, y: sy, tx: e.clientX, ty: e.clientY, t: 0, dur: 420 + Math.random() * 120, r: 9 + Math.random() * 4 });
+      if (!raf) raf = requestAnimationFrame(frame);
+    });
+
+    let raf = 0, last = performance.now();
+    function frame(now) {
+      const dt = Math.min(50, now - last); last = now;
+      g.clearRect(0, 0, innerWidth, innerHeight);
+      // flying snowballs: an arc from the bottom to where you clicked, getting smaller with distance
+      for (let i = balls.length - 1; i >= 0; i--) {
+        const b = balls[i];
+        b.t += dt / b.dur;
+        const t = Math.min(1, b.t);
+        b.x = b.sx + (b.tx - b.sx) * t;
+        b.y = b.sy + (b.ty - b.sy) * t - Math.sin(Math.PI * t) * 140;
+        const r = b.r * (1.5 - 0.5 * t);
+        g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.arc(b.x + 2, b.y + 3, r, 0, 7); g.fill();
+        const grd = g.createRadialGradient(b.x - r * 0.35, b.y - r * 0.35, r * 0.1, b.x, b.y, r);
+        grd.addColorStop(0, '#ffffff'); grd.addColorStop(1, '#cfdbe8');
+        g.fillStyle = grd; g.beginPath(); g.arc(b.x, b.y, r, 0, 7); g.fill();
+        if (t >= 1) {
+          balls.splice(i, 1);
+          // splat: a blob that stays a moment, plus bits that fly off and fall
+          const blob = Array.from({ length: 9 }, () => [Math.random() * 6.28, 6 + Math.random() * 12, 3 + Math.random() * 5]);
+          splats.push({ x: b.tx, y: b.ty, blob, life: 1 });
+          for (let k = 0; k < 16; k++) {
+            const a = Math.random() * 6.28, v = 1.5 + Math.random() * 4;
+            bits.push({ x: b.tx, y: b.ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, r: 1 + Math.random() * 2.4, life: 1 });
+          }
+        }
+      }
+      for (let i = splats.length - 1; i >= 0; i--) {
+        const s = splats[i];
+        s.life -= dt / 1600;
+        if (s.life <= 0) { splats.splice(i, 1); continue; }
+        g.globalAlpha = Math.min(1, s.life * 1.6);
+        g.fillStyle = '#f4f8fc';
+        g.beginPath(); g.arc(s.x, s.y, 11, 0, 7); g.fill();
+        s.blob.forEach(([a, d, r]) => { g.beginPath(); g.arc(s.x + Math.cos(a) * d, s.y + Math.sin(a) * d, r, 0, 7); g.fill(); });
+        g.globalAlpha = 1;
+      }
+      for (let i = bits.length - 1; i >= 0; i--) {
+        const p = bits[i];
+        p.vy += 0.18 * dt / 16; p.x += p.vx * dt / 16; p.y += p.vy * dt / 16; p.life -= dt / 900;
+        if (p.life <= 0) { bits.splice(i, 1); continue; }
+        g.globalAlpha = p.life; g.fillStyle = '#ffffff';
+        g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill();
+        g.globalAlpha = 1;
+      }
+      raf = (on || balls.length || splats.length || bits.length) ? requestAnimationFrame(frame) : 0;
+      if (!raf) g.clearRect(0, 0, innerWidth, innerHeight);
+    }
+  })();
+
   /* ---------- snow ---------- */
   const sc = $('snow'), sx = sc.getContext('2d');
 
