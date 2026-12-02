@@ -899,9 +899,12 @@
       entries.forEach(en => {
         if (!en.isIntersecting) return;
         const c = en.target;
-        c.style.transitionDelay = (0.05 + batch++ * 0.1) + 's';
+        const delay = 0.05 + batch++ * 0.1;
+        c.style.transitionDelay = delay + 's';
         c.classList.add('in');
-        setTimeout(() => c.style.transitionDelay = '', 2000);
+        // only after the entry has fully played may the card react to the mouse;
+        // tilting earlier would swap its transition mid-way and make it stutter
+        setTimeout(() => { c.style.transitionDelay = ''; c.classList.add('ready'); }, delay * 1000 + 1150);
         io.unobserve(c);
       });
       clearTimeout(batchTimer);
@@ -1196,6 +1199,7 @@
   const canTilt = matchMedia('(hover: hover) and (pointer: fine)').matches;
   let tiltCard = null;
   function settle(c) {
+    if (!c.classList.contains('ready')) return;
     c.classList.remove('tilting');
     c.classList.add('settling');
     c.style.setProperty('--rx', '0deg');
@@ -1209,7 +1213,7 @@
     const r = c.getBoundingClientRect();
     c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
     c.style.setProperty('--my', (e.clientY - r.top) + 'px');
-    if (!canTilt || !c.classList.contains('in')) return;
+    if (!canTilt || !c.classList.contains('ready')) return;
     // -0.5 .. 0.5 across the card; wide cards tilt a little less so they don't swing
     const px = (e.clientX - r.left) / r.width - 0.5;
     const py = (e.clientY - r.top) / r.height - 0.5;
