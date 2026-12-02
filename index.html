@@ -177,6 +177,10 @@
   .vtrack:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
   .vol .pct { font-size: 0.68rem; color: #a9b2bd; font-variant-numeric: tabular-nums; }
   .card:hover { border-color: rgba(255,255,255,0.24); }
+  /* 3D tilt toward the mouse (set from JS through --rx / --ry) */
+  .card.in { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+  .card.in.tilting { transition: transform 0.18s ease-out, background 0.3s, border-color 0.3s; }
+  .card.in.settling { transition: transform 0.9s cubic-bezier(.22,1,.36,1), background 0.3s, border-color 0.3s; }
   /* soft glare on the glass that follows the mouse */
   .card::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
@@ -1185,14 +1189,35 @@
     requestAnimationFrame(sparkLoop);
   })();
 
-  /* ---------- light sheen on the glass cards, following the mouse ---------- */
+  /* ---------- glass cards follow the mouse: light sheen + gentle 3D tilt ---------- */
+  const canTilt = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let tiltCard = null;
+  function settle(c) {
+    c.classList.remove('tilting');
+    c.classList.add('settling');
+    c.style.setProperty('--rx', '0deg');
+    c.style.setProperty('--ry', '0deg');
+    setTimeout(() => c.classList.remove('settling'), 900);
+  }
   document.addEventListener('pointermove', e => {
     const c = e.target.closest && e.target.closest('.card');
+    if (tiltCard && tiltCard !== c) { settle(tiltCard); tiltCard = null; }
     if (!c) return;
     const r = c.getBoundingClientRect();
     c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
     c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    if (!canTilt || !c.classList.contains('in')) return;
+    // -0.5 .. 0.5 across the card; wide cards tilt a little less so they don't swing
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    const max = Math.max(2.5, Math.min(7, 2200 / r.width));
+    c.classList.remove('settling');
+    c.classList.add('tilting');
+    c.style.setProperty('--ry', (px * max * 2).toFixed(2) + 'deg');
+    c.style.setProperty('--rx', (-py * max * 2).toFixed(2) + 'deg');
+    tiltCard = c;
   });
+  document.addEventListener('pointerleave', () => { if (tiltCard) { settle(tiltCard); tiltCard = null; } });
   /* ---------- projects: fanned deck ---------- */
   const logoOf = name => STACK.find(s => s.name.toLowerCase() === name.toLowerCase())?.logo;
   let front = 0;
