@@ -1349,20 +1349,28 @@
         const bumps = 0.55 + 0.25 * Math.sin(x / 37 + s) + 0.2 * Math.sin(x / 13 + s * 2);
         return env * (5 + 7 * bumps);
       };
-      // top contour, left to right; the ends wrap down over the rounded corners
-      const top = [[3, E + R * 0.42], [R * 0.32, E + 2]];
-      for (let x = R * 0.7; x < w - R * 0.7; x += 18) top.push([x, E - thick(x)]);
-      top.push([w - R * 0.32, E + 2], [w - 3, E + R * 0.42]);
-      // underside, right to left, hugging the edge with some drips hanging down
-      const under = [[w - R * 0.32, E + 4]];
-      let x = w - R - rnd(1) * 30, k = 2;
-      while (x > R + 10) {
+      // top contour, left to right; the ends pile up on the rounded corners and
+      // hang a little over the sides, like snow that slid off the top
+      const dropL = 4 + rnd(91) * 9, dropR = 4 + rnd(92) * 9;
+      const top = [[-3, E + R * 0.55 + dropL * 0.5], [-1, E + 3], [R * 0.3, E - 5 - rnd(93) * 3], [R * 0.75, E - 4]];
+      for (let x = R * 1.2; x < w - R * 1.2; x += 18) top.push([x, E - thick(x)]);
+      top.push([w - R * 0.75, E - 4], [w - R * 0.3, E - 5 - rnd(94) * 3], [w + 1, E + 3], [w + 3, E + R * 0.55 + dropR * 0.5]);
+      // underside, right to left: round lumps over the corners, drips along the edge
+      const under = [[w + 1, E + R * 0.55 + dropR], [w - 4, E + R * 0.5 + dropR * 0.4], [w - R * 0.55, E + 6]];
+      const drips = [];
+      let x = w - R - 6 - rnd(1) * 30, k = 2;
+      while (x > R + 12) {
         const drip = rnd(k++) < 0.45, dw = 5 + rnd(k++) * 7, dl = 3 + rnd(k++) * 9;
         under.push([x + dw, E + 3]);
-        if (drip) under.push([x + dw * 0.5, E + 3 + dl], [x, E + 3]);
+        if (drip) { under.push([x + dw * 0.5, E + 3 + dl], [x, E + 3]); drips.push([x + dw * 0.5, E + 3 + dl]); }
         x -= 26 + rnd(k++) * 60;
       }
-      under.push([R * 0.32, E + 4]);
+      under.push([R * 0.55, E + 6], [4, E + R * 0.5 + dropL * 0.4], [-1, E + R * 0.55 + dropL]);
+      // where snow can fall from (card coordinates, cap sits 10px above the card)
+      cap.spots = {
+        w, drips: drips.map(([dx, dy]) => [dx, dy - 10]),
+        corners: [[0, E + R * 0.55 + dropL - 10], [w, E + R * 0.55 + dropR - 10]]
+      };
       const id = 'sc' + (capId++);
       cap.innerHTML = `<svg viewBox="0 0 ${w} 34" preserveAspectRatio="none">
         <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
@@ -1376,6 +1384,100 @@
     cards.forEach(drawCap);
     const ro = new ResizeObserver(es => es.forEach(e => drawCap(e.target)));
     cards.forEach(c => ro.observe(c));
+
+    /* snow coming off the cards:
+       - drips: a small bead of snow slowly grows at the tip of a drip, then lets go
+       - corners: every so often a clump on a corner breaks into powder and falls
+       Positions are kept in page coordinates so falling snow scrolls with the page. */
+    const fc = document.createElement('canvas'), fx = fc.getContext('2d');
+    fc.id = 'snowfall-off';
+    fc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6';
+    document.body.appendChild(fc);
+    const sizeFall = () => {
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      fc.width = innerWidth * dpr; fc.height = innerHeight * dpr;
+      fx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    sizeFall(); addEventListener('resize', sizeFall);
+    const bits = [];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // point on a card (card coords) to page coords, following its current size on screen
+    const onPage = (card, px, py) => {
+      const r = card.getBoundingClientRect(), k = r.width / card.offsetWidth;
+      return [r.left + px * k + scrollX, r.top + py * k + scrollY];
+    };
+    const shown = c => {
+      if (!c.classList.contains('in')) return false;
+      const r = c.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight - 40;
+    };
+    function bead(card) {                                // a drip lets go of one bead
+      const sp = card.querySelector(':scope > .snowcap')?.spots;
+      if (!sp || !sp.drips.length) return;
+      const [px, py] = sp.drips[Math.floor(Math.random() * sp.drips.length)];
+      bits.push({ card, px, py, hang: 0, grow: 1400 + Math.random() * 1600, r: 1.6 + Math.random() * 1.2,
+                  x: 0, y: 0, vx: 0, vy: 0, a: 0.95, w: Math.random() * 6.28 });
+    }
+    function clump(card) {                               // a corner breaks off as powder
+      const sp = card.querySelector(':scope > .snowcap')?.spots;
+      if (!sp) return;
+      const side = Math.random() < 0.5 ? 0 : 1;
+      const [cx, cy] = onPage(card, ...sp.corners[side]);
+      const n = 6 + Math.floor(Math.random() * 10), out = side ? 1 : -1;
+      for (let i = 0; i < n; i++) bits.push({
+        x: cx + out * Math.random() * 4 - out * 6 * Math.random(), y: cy - Math.random() * 8,
+        vx: out * (0.1 + Math.random() * 0.45), vy: -0.2 + Math.random() * 0.5,
+        r: 0.7 + Math.random() * (i < 2 ? 2.4 : 1.3), a: 0.6 + Math.random() * 0.4,
+        w: Math.random() * 6.28, delay: Math.random() * 260
+      });
+    }
+    if (!calm) {
+      setInterval(() => {
+        if (document.hidden || bits.length > 260) return;
+        const vis = [...cards].filter(shown);
+        if (!vis.length) return;
+        const c = vis[Math.floor(Math.random() * vis.length)];
+        Math.random() < 0.6 ? bead(c) : clump(c);
+      }, 650);
+    }
+    let lastT = performance.now();
+    (function fall(t) {
+      const dt = Math.min(50, t - lastT); lastT = t;
+      const f = dt / 16.7;
+      fx.clearRect(0, 0, innerWidth, innerHeight);
+      for (let i = bits.length - 1; i >= 0; i--) {
+        const b = bits[i];
+        if (b.delay > 0) { b.delay -= dt; continue; }
+        let r = b.r;
+        if (b.card) {                                    // still hanging on the drip, growing
+          b.hang += dt;
+          const k = Math.min(1, b.hang / b.grow);
+          r = b.r * (0.25 + 0.75 * k);
+          [b.x, b.y] = onPage(b.card, b.px, b.py);
+          b.y += r * 0.6;
+          if (k >= 1) { b.card = null; b.vy = 0.15; }    // heavy enough: let go
+        } else {
+          b.vy = Math.min(b.vy + 0.045 * f, 1.6 + b.r * 0.25);   // light, so it never falls fast
+          b.vx *= 0.985;
+          b.w += 0.04 * f;
+          b.x += (b.vx + Math.sin(b.w) * 0.25) * f;
+          b.y += b.vy * f;
+          b.fall = (b.fall || 0) + b.vy * f;
+          if (b.fall > 160) b.a -= 0.012 * f;            // melts away as it falls
+        }
+        const sx = b.x - scrollX, sy = b.y - scrollY;
+        if (b.a <= 0 || sy > innerHeight + 20) { bits.splice(i, 1); continue; }
+        fx.globalAlpha = b.a;
+        const g = fx.createRadialGradient(sx, sy, 0, sx, sy, r * 1.6);
+        g.addColorStop(0, 'rgba(255,255,255,1)');
+        g.addColorStop(0.55, 'rgba(240,246,252,0.85)');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        fx.fillStyle = g;
+        fx.beginPath(); fx.arc(sx, sy, r * 1.6, 0, Math.PI * 2); fx.fill();
+      }
+      fx.globalAlpha = 1;
+      requestAnimationFrame(fall);
+    })(lastT);
 
     // string of lights hanging in loose loops across the top of the page
     const lights = document.createElement('div');
