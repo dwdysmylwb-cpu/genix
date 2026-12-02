@@ -3,8 +3,9 @@ window.GENIX_CONFIG = {
   "profile": {
     "nameSource": "custom",
     "customName": "Genix",
-    "role": "AI Developer",
-    "bio": "I build **AI tools, bots and apps** in Java, Python, C++, C# and HTML, working side by side with Claude to turn ideas into real things.",
+    "role": "Developer",
+    "location": "Israel",
+    "bio": "I build **tools, bots and apps** in Java, Python, C++, C# and HTML, and turn ideas into real things that work.",
     "githubUrl": "https://github.com/dwdysmylwb-cpu"
   },
   "typing": {
@@ -18,8 +19,8 @@ window.GENIX_CONFIG = {
   "enterText": "Click to enter",
   "outroText": "Thanks for scrolling this far.",
   "about": [
-    "I'm a developer who codes in Java, Python, C++, C# and HTML, and uses AI to build faster. Discord bots, tools, desktop apps, websites, whatever the idea needs.",
-    "I like moving fast. Prototype with Claude in hours, then clean it up into something solid, simple and reliable."
+    "I'm a developer from Israel who codes in Java, Python, C++, C# and HTML. Discord bots, tools, desktop apps, websites, whatever the idea needs.",
+    "I like moving fast: get a first version working, then clean it up into something solid, simple and reliable. AI is one of the tools I use for help along the way."
   ],
   "contact": {
     "title": "Have an idea?",
@@ -45,7 +46,7 @@ window.GENIX_CONFIG = {
   "code": {
     "since": 2025,
     "favorite": "Java",
-    "focus": "Discord bots & AI tools",
+    "focus": "Discord bots & tools",
     "split": { "Java": 45, "Python": 35, "HTML": 20 }
   },
   "stackTitle": "Languages & tools",
@@ -63,8 +64,8 @@ window.GENIX_CONFIG = {
     { "name": "Discord",  "color": "#5865f2", "logo": "https://cdn.simpleicons.org/discord/white" }
   ],
   "projects": [
-    { "title": "Discord AI Bot", "desc": "A bot that answers questions and helps run the server.", "tech": ["Python", "Claude", "Discord"], "url": "" },
+    { "title": "Discord Bot",    "desc": "A bot that answers questions and helps run the server.", "tech": ["Python", "Discord"],           "url": "" },
     { "title": "Java Project",   "desc": "Describe one of your Java projects here.",               "tech": ["Java", "IntelliJ"],           "url": "" },
-    { "title": "This site",      "desc": "Personal site with live Discord presence and music.",    "tech": ["HTML", "VS Code", "Claude"],  "url": "" }
+    { "title": "This site",      "desc": "Personal site with live Discord presence and music.",    "tech": ["HTML", "VS Code"],            "url": "" }
   ]
 };
