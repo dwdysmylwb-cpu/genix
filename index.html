@@ -308,6 +308,64 @@
   }
   .loc:hover .flag { transform: rotate(-6deg) scale(1.1); }
   body.mono .loc { color: #d6d6d8; }
+  .loctime { color: var(--grey); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .loctime:not(:empty)::before { content: "·"; margin: 0 7px 0 1px; opacity: 0.7; }
+
+  /* project number, top right of each card */
+  .pidx {
+    position: absolute; top: 20px; right: 20px;
+    font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.7rem; letter-spacing: 0.04em;
+    color: rgba(255,255,255,0.45);
+  }
+
+  /* ---------- section list on the right edge ---------- */
+  .secnav {
+    position: fixed; right: 26px; top: 50%; z-index: 60;
+    display: none; flex-direction: column; gap: 2px;
+    transform: translateY(-50%);
+    opacity: 0; transition: opacity 0.8s ease 0.6s;
+  }
+  @media (min-width: 1360px) and (hover: hover) { .secnav { display: flex; } }
+  body.entered .secnav { opacity: 1; }
+  .secnav button {
+    position: relative; display: block; border: 0; background: none; text-align: left;
+    padding: 5px 0 5px 14px; font: inherit; font-size: 0.74rem; color: #6c6c72;
+    transition: color 0.3s;
+  }
+  .secnav button::before {
+    content: ""; position: absolute; left: 0; top: 50%; width: 2px; height: 0; border-radius: 2px;
+    background: var(--white); transform: translateY(-50%); transition: height 0.4s cubic-bezier(.22,1,.36,1);
+  }
+  .secnav button:hover { color: #c8c8cc; }
+  .secnav button.on { color: var(--white); }
+  .secnav button.on::before { height: 14px; }
+  .secnav .grp { font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: #48484d; padding: 12px 0 4px 14px; font-family: ui-monospace, "SF Mono", Consolas, monospace; }
+  .secnav .grp:first-child { padding-top: 0; }
+
+  /* ---------- "scroll down" badge ---------- */
+  .scrollhint {
+    position: fixed; right: 28px; bottom: 28px; z-index: 60;
+    width: 92px; height: 92px; border: 0; padding: 0; background: none; border-radius: 50%;
+    display: grid; place-items: center; color: #d6d6d8;
+    opacity: 0; transform: translateY(12px); pointer-events: none;
+    transition: opacity 0.7s ease, transform 0.8s cubic-bezier(.22,1,.36,1);
+  }
+  body.entered .scrollhint.show { opacity: 1; transform: none; pointer-events: auto; transition-delay: 1.2s; }
+  .scrollhint svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: hintSpin 14s linear infinite; }
+  .scrollhint text { font-size: 9.2px; letter-spacing: 0.18em; text-transform: uppercase; fill: currentColor; font-family: ui-monospace, "SF Mono", Consolas, monospace; }
+  .scrollhint .arrow {
+    width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+    transition: background 0.3s, transform 0.3s;
+  }
+  .scrollhint .arrow svg { position: static; width: 16px; height: 16px; fill: currentColor; animation: hintBob 2.2s ease-in-out infinite; }
+  .scrollhint:hover .arrow { background: rgba(255,255,255,0.14); transform: scale(1.06); }
+  @keyframes hintSpin { to { transform: rotate(360deg); } }
+  @keyframes hintBob { 50% { transform: translateY(3px); } }
+  /* only where there's empty space beside the cards, so it never covers anything */
+  .scrollhint { display: none; }
+  @media (min-width: 1360px) and (hover: hover) { .scrollhint { display: grid; } }
+  @media (prefers-reduced-motion: reduce) { .scrollhint svg, .scrollhint .arrow svg { animation: none; } }
   .intro { font-size: 1.35rem; line-height: 1.45; font-weight: 300; letter-spacing: -0.01em; max-width: 560px; }
   .intro b { font-weight: 500; }
   .links { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -851,7 +909,7 @@
               <!-- where I'm from: the flag drawn as an icon (not an emoji) -->
               <span class="loc" id="loc" title="Israel">
                 <img class="flag" src="flag-il.svg?v=2" alt="" width="21" height="16">
-                <span id="locText">Israel</span>
+                <span id="locText">Israel</span><span class="loctime" id="locTime" title="Local time"></span>
               </span>
             </div>
             <div class="live" id="live" hidden>
@@ -975,6 +1033,18 @@
       </span>
     </footer>
   </div>
+
+<!-- section list on the right edge (wide screens): shows where you are, click to jump -->
+<nav class="secnav" id="secnav" aria-label="Sections"></nav>
+
+<!-- "scroll" badge on the first screen: text going round in a circle, fades once you scroll -->
+<button class="scrollhint" id="scrollHint" type="button" aria-label="Scroll down">
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <defs><path id="hintCircle" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1 -74 0"/></defs>
+    <text><textPath href="#hintCircle" textLength="228">scroll down · scroll down · scroll down ·</textPath></text>
+  </svg>
+  <span class="arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v12.2l5.6-5.6L20 12l-8 8-8-8 1.4-1.4 5.6 5.6z"/></svg></span>
+</button>
 
 <!-- mini player, docked at the bottom right while the player card is off screen -->
 <div class="mini" id="mini" role="region" aria-label="Music">
@@ -1459,6 +1529,58 @@
     addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { build(); kick(); }, 200); });
   })();
 
+  /* ---------- local time next to the country ---------- */
+  const clock = new Intl.DateTimeFormat('en-GB', { timeZone: TIMEZONE, hour: '2-digit', minute: '2-digit', hour12: false });
+  const tickClock = () => { $('locTime').textContent = $('loc').hidden ? '' : clock.format(new Date()); };
+  tickClock();
+  // tick on the minute, then every minute
+  setTimeout(() => { tickClock(); setInterval(tickClock, 60000); }, 60000 - Date.now() % 60000 + 50);
+
+  /* ---------- section list on the right edge ---------- */
+  const SECTIONS = [
+    ['me', [['Profile', '.profile'], ['My code', '#codeCard'], ['About', '.about'], ['Music', '.player']]],
+    ['work', [['Tools', '.card.span-3:not(.work):not(.contact)'], ['Projects', '#work'], ['Contact', '.contact']]],
+    ['end', [['Say hi', '#outro']]]
+  ];
+  const navItems = [];
+  $('secnav').innerHTML = '';
+  SECTIONS.forEach(([group, items]) => {
+    const g = document.createElement('div'); g.className = 'grp'; g.textContent = group; $('secnav').append(g);
+    items.forEach(([label, sel]) => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = label;
+      b.onclick = () => el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('secnav').append(b);
+      navItems.push([b, el]);
+    });
+  });
+  // the active one is the section closest to the middle of the screen
+  let navRaf = 0;
+  function syncNav() {
+    navRaf = 0;
+    const mid = innerHeight / 2;
+    // distance of each section from the middle of the screen (0 when it covers the middle)
+    const ds = navItems.map(([, el]) => {
+      const r = el.getBoundingClientRect();
+      return r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
+    });
+    const min = Math.min(...ds);
+    // cards that share a row (profile + my code, about + music) light up together
+    navItems.forEach(([b], i) => b.classList.toggle('on', ds[i] <= min + 1));
+  }
+  addEventListener('scroll', () => { if (!navRaf) navRaf = requestAnimationFrame(syncNav); }, { passive: true });
+  addEventListener('resize', syncNav);
+  syncNav();
+
+  /* ---------- "scroll down" badge: only on the first screen ---------- */
+  const hint = $('scrollHint');
+  const syncHint = () => hint.classList.toggle('show', scrollY < 60);
+  addEventListener('scroll', syncHint, { passive: true });
+  syncHint();
+  hint.onclick = () => scrollBy({ top: innerHeight * 0.8, behavior: 'smooth' });
+
   /* ---------- snow ---------- */
   const sc = $('snow'), sx = sc.getContext('2d');
 
@@ -1653,7 +1775,9 @@
   $('deck').innerHTML = PROJECTS.map((p, i) => {
     const tag = p.url ? 'a' : 'button';
     const extra = p.url ? ` href="${esc(p.url)}" target="_blank" rel="noopener"` : ' type="button"';
+    const num = n => String(n).padStart(2, '0');
     return `<${tag} class="pcard" data-i="${i}"${extra}>
+      <span class="pidx">${num(i + 1)} / ${num(PROJECTS.length)}</span>
       <img class="plogo" src="${esc(logoOf(p.tech[0]) || '')}" alt="">
       <h3>${esc(p.title)}</h3>
       <p>${esc(p.desc)}</p>
