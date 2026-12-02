@@ -192,21 +192,54 @@
   .card:hover::after { opacity: 1; }
 
   /* ---------- christmas: snow piled on the cards + a string of lights ---------- */
-  .snowcap {
-    position: absolute; left: 0; right: 0; top: -10px; height: 34px;
+  /* a pile of snow sitting on one top corner of some cards */
+  .snowpile {
+    position: absolute; top: -22px; width: 130px; height: 70px;
     pointer-events: none; z-index: 4;
-    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.22));
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.25));
   }
-  .snowcap svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  /* cards that clip their content still let the snow sit on top of them */
-  body.xmas .player, body.xmas .work { overflow: clip; overflow-clip-margin: 16px; }
+  .snowpile.tl { left: -8px; }
+  .snowpile.tr { right: -8px; transform: scaleX(-1); }
+  .snowpile svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .wrap { position: relative; }
-  .lights { position: absolute; left: 0; right: 0; top: 8px; height: 70px; pointer-events: none; }
+
+  /* string of lights */
+  .lights { position: absolute; left: -10px; right: -10px; top: 6px; height: 74px; pointer-events: none; }
   .lights svg { width: 100%; height: 100%; overflow: visible; }
-  .lights .wire { fill: none; stroke: rgba(20,26,20,0.85); stroke-width: 1.4; }
-  .lights .bulb { animation: twinkle var(--t, 3s) ease-in-out var(--d, 0s) infinite; }
-  @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-  @media (prefers-reduced-motion: reduce) { .lights .bulb { animation: none; } }
+  .lights .glow { animation: glow var(--t, 3s) ease-in-out var(--d, 0s) infinite; }
+  .lights .glass { animation: glass var(--t, 3s) ease-in-out var(--d, 0s) infinite; }
+  @keyframes glow { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.25; } }
+  @keyframes glass { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+
+  /* santa hat on the profile picture, every few seconds it hops and shakes itself */
+  .santa {
+    position: absolute; left: -17px; top: -33px; width: 62px; z-index: 3; pointer-events: none;
+    transform-origin: 40% 90%; transform: rotate(-20deg);
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.35));
+    animation: hatJig 7s ease-in-out 2s infinite;
+  }
+  .santa svg { display: block; width: 100%; overflow: visible; }
+  .santa .pom { transform-origin: 50px 20px; animation: pomSwing 7s ease-in-out 2s infinite; }
+  @keyframes hatJig {
+    0%, 76%, 100% { transform: rotate(-20deg) translateY(0); }
+    79% { transform: rotate(-24deg) translateY(-9px) scaleY(1.04); }
+    82% { transform: rotate(-13deg) translateY(0) scaleY(0.96); }
+    85% { transform: rotate(-26deg) translateY(-4px); }
+    88% { transform: rotate(-15deg) translateY(0); }
+    91% { transform: rotate(-23deg); }
+    94% { transform: rotate(-18deg); }
+    97% { transform: rotate(-21deg); }
+  }
+  @keyframes pomSwing {
+    0%, 77%, 100% { transform: rotate(0); }
+    80% { transform: rotate(-28deg); }
+    84% { transform: rotate(30deg); }
+    88% { transform: rotate(-20deg); }
+    92% { transform: rotate(12deg); }
+    96% { transform: rotate(-5deg); }
+  }
+  @media (max-width: 560px) { .santa { width: 52px; left: -14px; top: -28px; } }
+  @media (prefers-reduced-motion: reduce) { .lights .glow, .lights .glass, .santa, .santa .pom { animation: none; } }
   #sparks { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 150; pointer-events: none; }
   .span-2 { grid-column: span 2; }
   .span-3 { grid-column: span 3; }
@@ -1321,11 +1354,10 @@
   });
 
   /* ---------- christmas ----------
-     A soft pile of snow on top of every card (with a few drips hanging over the edge),
-     and a string of twinkling lights across the top of the page. */
+     Snow piled on one top corner of some cards, real-looking chunks of it breaking
+     off and falling, a string of glass lights across the top, and a santa hat. */
   if (FX.christmas !== false) {
     document.body.classList.add('xmas');
-    const SVGNS = 'http://www.w3.org/2000/svg';
     // smooth curve through points (Catmull-Rom turned into cubic beziers)
     const smooth = pts => pts.slice(1).map((p, i) => {
       const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = p, p3 = pts[Math.min(pts.length - 1, i + 2)];
@@ -1333,62 +1365,51 @@
       const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
       return `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
     }).join('');
-    let capId = 0;
-    function drawCap(card) {
-      const w = card.offsetWidth;
-      if (!w) return;
-      let cap = card.querySelector(':scope > .snowcap');
-      if (!cap) { cap = document.createElement('div'); cap.className = 'snowcap'; card.prepend(cap); cap.seed = Math.random() * 1000; }
-      if (cap.w === w) return;
-      cap.w = w;
-      const E = 10;                         // the card's top edge, in cap coordinates
-      const R = 22;                         // card corner radius
-      const s = cap.seed, rnd = k => { const v = Math.sin(s * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
-      const thick = x => {                  // pile height: thicker in the middle, uneven
-        const t = x / w, env = Math.sin(Math.PI * t) ** 0.6;
-        const bumps = 0.55 + 0.25 * Math.sin(x / 37 + s) + 0.2 * Math.sin(x / 13 + s * 2);
-        return env * (5 + 7 * bumps);
-      };
-      // top contour, left to right; the ends pile up on the rounded corners and
-      // hang a little over the sides, like snow that slid off the top
-      const dropL = 4 + rnd(91) * 9, dropR = 4 + rnd(92) * 9;
-      const top = [[-3, E + R * 0.55 + dropL * 0.5], [-1, E + 3], [R * 0.3, E - 5 - rnd(93) * 3], [R * 0.75, E - 4]];
-      for (let x = R * 1.2; x < w - R * 1.2; x += 18) top.push([x, E - thick(x)]);
-      top.push([w - R * 0.75, E - 4], [w - R * 0.3, E - 5 - rnd(94) * 3], [w + 1, E + 3], [w + 3, E + R * 0.55 + dropR * 0.5]);
-      // underside, right to left: round lumps over the corners, drips along the edge
-      const under = [[w + 1, E + R * 0.55 + dropR], [w - 4, E + R * 0.5 + dropR * 0.4], [w - R * 0.55, E + 6]];
-      const drips = [];
-      let x = w - R - 6 - rnd(1) * 30, k = 2;
-      while (x > R + 12) {
-        const drip = rnd(k++) < 0.45, dw = 5 + rnd(k++) * 7, dl = 3 + rnd(k++) * 9;
-        under.push([x + dw, E + 3]);
-        if (drip) { under.push([x + dw * 0.5, E + 3 + dl], [x, E + 3]); drips.push([x + dw * 0.5, E + 3 + dl]); }
-        x -= 26 + rnd(k++) * 60;
-      }
-      under.push([R * 0.55, E + 6], [4, E + R * 0.5 + dropL * 0.4], [-1, E + R * 0.55 + dropL]);
-      // where snow can fall from (card coordinates, cap sits 10px above the card)
-      cap.spots = {
-        w, drips: drips.map(([dx, dy]) => [dx, dy - 10]),
-        corners: [[0, E + R * 0.55 + dropL - 10], [w, E + R * 0.55 + dropR - 10]]
-      };
-      const id = 'sc' + (capId++);
-      cap.innerHTML = `<svg viewBox="0 0 ${w} 34" preserveAspectRatio="none">
-        <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#f3f7fc"/><stop offset="1" stop-color="#d6e2ef"/>
-        </linearGradient></defs>
-        <path fill="url(#${id})" d="M${top[0][0]} ${top[0][1]}${smooth(top)}L${under[0][0]} ${under[0][1]}${smooth(under)}Z"/>
-        <path fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="1" d="M${top[1][0]} ${top[1][1] - 0.5}${smooth(top.slice(1, -1).map(p => [p[0], p[1] + 0.6]))}"/>
-      </svg>`;
-    }
-    const cards = document.querySelectorAll('.card');
-    cards.forEach(drawCap);
-    const ro = new ResizeObserver(es => es.forEach(e => drawCap(e.target)));
-    cards.forEach(c => ro.observe(c));
 
-    /* snow coming off the cards:
-       - drips: a small bead of snow slowly grows at the tip of a drip, then lets go
-       - corners: every so often a clump on a corner breaks into powder and falls
-       Positions are kept in page coordinates so falling snow scrolls with the page. */
+    /* --- snow piles: only some cards, only one corner --- */
+    const PILES = [['.profile', 'tr'], ['.about', 'tl'], ['.card.span-3:not(.work):not(.contact)', 'tr'], ['.contact', 'tl']];
+    const OX = 8, OY = 22;                       // pile svg origin = card's top-left corner
+    const piles = [];
+    PILES.forEach(([sel, side], n) => {
+      const card = document.querySelector(sel);
+      if (!card) return;
+      const L = 82 + Math.random() * 26, drop = 4 + Math.random() * 8, hi = 10 + Math.random() * 5;
+      // outline in card coordinates, as if it sits on the top-left corner
+      const top = [[-3, 17 + drop], [-4.5, 6], [0, -3], [8, -hi + 2], [20, -hi], [34, -hi + 1.5],
+                   [L * 0.62, -hi * 0.55], [L * 0.85, -3], [L, 0.5]];
+      const under = [[L, 2.5], [L * 0.8, 3.5]];
+      const icicles = [];
+      const ic = [L * (0.42 + Math.random() * 0.15), L * (0.18 + Math.random() * 0.1)];
+      ic.forEach((x, i) => {
+        const len = i ? 6 + Math.random() * 6 : 9 + Math.random() * 8;
+        under.push([x + 4.5, 4], [x + 1, 4 + len * 0.7], [x, 4 + len], [x - 1.2, 4 + len * 0.6], [x - 4, 4.5]);
+        icicles.push([x, 4 + len]);
+      });
+      under.push([9, 7], [3, 13], [1.5, 17 + drop * 0.95]);
+      const sh = top.map(([x, y]) => [x + OX, y + OY]), su = under.map(([x, y]) => [x + OX, y + OY]);
+      const id = 'pile' + n;
+      const el = document.createElement('div');
+      el.className = 'snowpile ' + side;
+      el.innerHTML = `<svg viewBox="0 0 130 70">
+        <defs>
+          <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#f2f6fb"/><stop offset="1" stop-color="#cfdcea"/>
+          </linearGradient>
+          <radialGradient id="${id}s" cx="0.35" cy="0.2" r="0.8">
+            <stop offset="0" stop-color="#fff" stop-opacity="0.9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <path fill="url(#${id})" d="M${sh[0][0]} ${sh[0][1]}${smooth(sh)}L${su[0][0]} ${su[0][1]}${smooth(su)}Z"/>
+        <path fill="url(#${id}s)" d="M${sh[1][0]} ${sh[1][1] + 1}${smooth(sh.slice(1, -1).map(([x, y]) => [x, y + 1]))}L${OX + L * 0.6} ${OY + 1}L${OX + 6} ${OY + 4}Z"/>
+        <path fill="none" stroke="rgba(150,175,200,0.45)" stroke-width="0.8" d="M${su[2][0]} ${su[2][1]}${smooth(su.slice(2, -2))}"/>
+      </svg>`;
+      card.prepend(el);
+      // spots snow can come off from, in card coordinates (mirrored for right corners)
+      const mx = x => side === 'tr' ? null : x;
+      piles.push({ card, side, edge: [-3.5, 17 + drop], top: [[6, -hi + 2], [20, -hi], [34, -hi + 1.5]], icicles });
+    });
+
+    /* --- falling snow: chunks that drop, break up and shed powder --- */
     const fc = document.createElement('canvas'), fx = fc.getContext('2d');
     fc.id = 'snowfall-off';
     fc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6';
@@ -1399,113 +1420,162 @@
       fx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     sizeFall(); addEventListener('resize', sizeFall);
-    const bits = [];
+    const chunks = [], powder = [];
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // point on a card (card coords) to page coords, following its current size on screen
-    const onPage = (card, px, py) => {
-      const r = card.getBoundingClientRect(), k = r.width / card.offsetWidth;
-      return [r.left + px * k + scrollX, r.top + py * k + scrollY];
+    // card point (as if top-left corner) -> page coordinates
+    const onPage = (p, [x, y]) => {
+      const r = p.card.getBoundingClientRect(), k = r.width / p.card.offsetWidth;
+      const cx = p.side === 'tr' ? p.card.offsetWidth - x : x;
+      return [r.left + cx * k + scrollX, r.top + y * k + scrollY];
     };
-    const shown = c => {
-      if (!c.classList.contains('in')) return false;
-      const r = c.getBoundingClientRect();
-      return r.bottom > 0 && r.top < innerHeight - 40;
-    };
-    function bead(card) {                                // a drip lets go of one bead
-      const sp = card.querySelector(':scope > .snowcap')?.spots;
-      if (!sp || !sp.drips.length) return;
-      const [px, py] = sp.drips[Math.floor(Math.random() * sp.drips.length)];
-      bits.push({ card, px, py, hang: 0, grow: 1400 + Math.random() * 1600, r: 1.6 + Math.random() * 1.2,
-                  x: 0, y: 0, vx: 0, vy: 0, a: 0.95, w: Math.random() * 6.28 });
+    const out = p => p.side === 'tr' ? 1 : -1;     // direction "off the card"
+    function makeChunk(x, y, size, vx, vy) {
+      const parts = Array.from({ length: 2 + Math.round(size * 1.4) }, () => ({
+        dx: (Math.random() - 0.5) * size * 2.2, dy: (Math.random() - 0.5) * size * 1.6,
+        r: 0.6 + Math.random() * size * 0.75
+      }));
+      chunks.push({ x, y, vx, vy, parts, rot: 0, spin: (Math.random() - 0.5) * 0.08, fell: 0,
+                    breakAt: 90 + Math.random() * 200, delay: 0 });
     }
-    function clump(card) {                               // a corner breaks off as powder
-      const sp = card.querySelector(':scope > .snowcap')?.spots;
-      if (!sp) return;
-      const side = Math.random() < 0.5 ? 0 : 1;
-      const [cx, cy] = onPage(card, ...sp.corners[side]);
-      const n = 6 + Math.floor(Math.random() * 10), out = side ? 1 : -1;
-      for (let i = 0; i < n; i++) bits.push({
-        x: cx + out * Math.random() * 4 - out * 6 * Math.random(), y: cy - Math.random() * 8,
-        vx: out * (0.1 + Math.random() * 0.45), vy: -0.2 + Math.random() * 0.5,
-        r: 0.7 + Math.random() * (i < 2 ? 2.4 : 1.3), a: 0.6 + Math.random() * 0.4,
-        w: Math.random() * 6.28, delay: Math.random() * 260
+    function puff(x, y, dir, n) {                   // fine powder blown off the top
+      for (let i = 0; i < n; i++) powder.push({
+        x: x + (Math.random() - 0.5) * 16, y: y + Math.random() * 3,
+        vx: dir * (0.15 + Math.random() * 0.6), vy: -0.1 + Math.random() * 0.25,
+        r: 0.35 + Math.random() * 0.8, a: 0.35 + Math.random() * 0.45, w: Math.random() * 6.28
       });
     }
+    function shed(p, strong) {
+      const roll = Math.random();
+      if (roll < 0.45 || strong) {                  // a chunk slides off the corner
+        const [x, y] = onPage(p, p.edge);
+        makeChunk(x, y - 4, strong ? 2.4 + Math.random() : 1.2 + Math.random() * 1.6, out(p) * (0.2 + Math.random() * 0.35), 0);
+        puff(x, y - 8, out(p), 6 + Math.random() * 8);
+      } else if (roll < 0.75 && p.icicles.length) { // a bit breaks off an icicle tip
+        const [x, y] = onPage(p, p.icicles[Math.floor(Math.random() * p.icicles.length)]);
+        makeChunk(x, y, 0.7 + Math.random() * 0.5, 0, 0.3);
+      } else {                                      // wind takes powder off the top
+        const [x, y] = onPage(p, p.top[Math.floor(Math.random() * p.top.length)]);
+        puff(x, y, out(p), 14 + Math.random() * 12);
+      }
+    }
+    const visible = p => {
+      if (!p.card.classList.contains('in')) return false;
+      const r = p.card.getBoundingClientRect();
+      return r.top > -20 && r.top < innerHeight - 60;
+    };
     if (!calm) {
-      setInterval(() => {
-        if (document.hidden || bits.length > 260) return;
-        const vis = [...cards].filter(shown);
-        if (!vis.length) return;
-        const c = vis[Math.floor(Math.random() * vis.length)];
-        Math.random() < 0.6 ? bead(c) : clump(c);
-      }, 650);
+      (function tick() {
+        if (!document.hidden && chunks.length < 30 && powder.length < 500) {
+          const vis = piles.filter(visible);
+          if (vis.length) shed(vis[Math.floor(Math.random() * vis.length)]);
+        }
+        setTimeout(tick, 1200 + Math.random() * 1800);
+      })();
+      // touching a card shakes some snow off it
+      piles.forEach(p => p.card.addEventListener('mouseenter', () => { if (Math.random() < 0.6) shed(p, true); }));
+    }
+    function dot(x, y, r, a) {
+      fx.globalAlpha = a * 0.55; fx.fillStyle = '#9fb3c8';         // soft shaded underside
+      fx.beginPath(); fx.arc(x + 0.2, y + 0.45, r, 0, 6.2832); fx.fill();
+      fx.globalAlpha = a; fx.fillStyle = '#f5f8fc';
+      fx.beginPath(); fx.arc(x, y, r, 0, 6.2832); fx.fill();
     }
     let lastT = performance.now();
     (function fall(t) {
-      const dt = Math.min(50, t - lastT); lastT = t;
-      const f = dt / 16.7;
+      const f = Math.min(3, (t - lastT) / 16.7); lastT = t;
       fx.clearRect(0, 0, innerWidth, innerHeight);
-      for (let i = bits.length - 1; i >= 0; i--) {
-        const b = bits[i];
-        if (b.delay > 0) { b.delay -= dt; continue; }
-        let r = b.r;
-        if (b.card) {                                    // still hanging on the drip, growing
-          b.hang += dt;
-          const k = Math.min(1, b.hang / b.grow);
-          r = b.r * (0.25 + 0.75 * k);
-          [b.x, b.y] = onPage(b.card, b.px, b.py);
-          b.y += r * 0.6;
-          if (k >= 1) { b.card = null; b.vy = 0.15; }    // heavy enough: let go
-        } else {
-          b.vy = Math.min(b.vy + 0.045 * f, 1.6 + b.r * 0.25);   // light, so it never falls fast
-          b.vx *= 0.985;
-          b.w += 0.04 * f;
-          b.x += (b.vx + Math.sin(b.w) * 0.25) * f;
-          b.y += b.vy * f;
-          b.fall = (b.fall || 0) + b.vy * f;
-          if (b.fall > 160) b.a -= 0.012 * f;            // melts away as it falls
+      const sx0 = scrollX, sy0 = scrollY, H = innerHeight;
+      for (let i = chunks.length - 1; i >= 0; i--) {
+        const c = chunks[i];
+        c.vy = Math.min(c.vy + 0.11 * f, 4.2);                       // real gravity, heavy-ish
+        c.vx *= 0.99;
+        c.x += c.vx * f; c.y += c.vy * f; c.fell += c.vy * f; c.rot += c.spin * f;
+        // sheds a little powder as it falls through the air
+        if (Math.random() < 0.35 * f) powder.push({ x: c.x + (Math.random() - 0.5) * 4, y: c.y, vx: (Math.random() - 0.5) * 0.4,
+          vy: c.vy * 0.25, r: 0.3 + Math.random() * 0.6, a: 0.5, w: Math.random() * 6.28 });
+        if (c.fell > c.breakAt) {                                    // breaks apart in the air
+          c.parts.forEach(pt => powder.push({ x: c.x + pt.dx, y: c.y + pt.dy, vx: c.vx + (Math.random() - 0.5) * 0.8,
+            vy: c.vy * 0.4, r: Math.max(0.4, pt.r * 0.7), a: 0.9, w: Math.random() * 6.28 }));
+          chunks.splice(i, 1); continue;
         }
-        const sx = b.x - scrollX, sy = b.y - scrollY;
-        if (b.a <= 0 || sy > innerHeight + 20) { bits.splice(i, 1); continue; }
-        fx.globalAlpha = b.a;
-        const g = fx.createRadialGradient(sx, sy, 0, sx, sy, r * 1.6);
-        g.addColorStop(0, 'rgba(255,255,255,1)');
-        g.addColorStop(0.55, 'rgba(240,246,252,0.85)');
-        g.addColorStop(1, 'rgba(255,255,255,0)');
-        fx.fillStyle = g;
-        fx.beginPath(); fx.arc(sx, sy, r * 1.6, 0, Math.PI * 2); fx.fill();
+        if (c.y - sy0 > H + 20) { chunks.splice(i, 1); continue; }
+        const cs = Math.cos(c.rot), sn = Math.sin(c.rot);
+        for (const pt of c.parts) dot(c.x - sx0 + pt.dx * cs - pt.dy * sn, c.y - sy0 + pt.dx * sn + pt.dy * cs, pt.r, 0.95);
+      }
+      for (let i = powder.length - 1; i >= 0; i--) {
+        const p = powder[i];
+        p.vy = Math.min(p.vy + 0.02 * f, 0.9);                       // powder floats down slowly
+        p.vx *= 0.98; p.w += 0.05 * f;
+        p.x += (p.vx + Math.sin(p.w) * 0.18) * f; p.y += p.vy * f;
+        p.a -= 0.0045 * f;
+        if (p.a <= 0 || p.y - sy0 > H + 10) { powder.splice(i, 1); continue; }
+        fx.globalAlpha = p.a; fx.fillStyle = '#f2f6fb';
+        fx.beginPath(); fx.arc(p.x - sx0, p.y - sy0, p.r, 0, 6.2832); fx.fill();
       }
       fx.globalAlpha = 1;
       requestAnimationFrame(fall);
     })(lastT);
 
-    // string of lights hanging in loose loops across the top of the page
+    /* --- string of glass lights hanging in loops across the top --- */
     const lights = document.createElement('div');
     lights.className = 'lights'; lights.setAttribute('aria-hidden', 'true');
     $('wrap').prepend(lights);
-    const COLORS = ['#ff5a5a', '#ffd36a', '#5fd38a', '#7ab8ff'];
+    const COLORS = [['#ff5b4f', '#b3140c'], ['#ffc85a', '#c77a00'], ['#4fdc8c', '#0d8a46'], ['#64b2ff', '#1b5fc4'], ['#ff8fd0', '#c2307f']];
+    const seq = [0, 1, 2, 3, 0, 2, 1, 4];
     function drawLights() {
       const w = lights.offsetWidth;
-      const loops = Math.max(2, Math.round(w / 190)), lw = w / loops;
-      let wire = 'M0 6', bulbs = '', n = 0;
+      if (!w) return;
+      const loops = Math.max(2, Math.round(w / 210)), lw = w / loops;
+      const defs = COLORS.map(([hi, lo], i) => `
+        <radialGradient id="lg${i}" cx="0.4" cy="0.45" r="0.65">
+          <stop offset="0" stop-color="#fffdf2"/><stop offset="0.35" stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/>
+        </radialGradient>
+        <radialGradient id="hg${i}"><stop offset="0" stop-color="${hi}" stop-opacity="0.55"/><stop offset="1" stop-color="${hi}" stop-opacity="0"/></radialGradient>`).join('');
+      let wire = 'M0 4', glows = '', bulbs = '', n = 0;
       for (let i = 0; i < loops; i++) {
-        const x0 = i * lw, sag = 22 + (i % 2) * 6;
-        wire += ` Q${x0 + lw / 2} ${6 + sag * 2} ${x0 + lw} 6`;
-        for (let j = 1; j <= 4; j++) {
-          const t = j / 5, bx = x0 + lw * t, by = 6 + 2 * sag * 2 * t * (1 - t) / 1;   // point on the curve
-          const c = COLORS[n % COLORS.length], tilt = (t - 0.5) * 40;
-          bulbs += `<g transform="translate(${bx.toFixed(1)} ${by.toFixed(1)}) rotate(${tilt.toFixed(0)})">
-            <rect x="-2" y="0" width="4" height="4" rx="1" fill="#2a2f2a"/>
-            <ellipse class="bulb" cx="0" cy="9" rx="3.4" ry="5.2" fill="${c}"
-              style="--t:${(2.2 + (n * 0.37) % 1.8).toFixed(2)}s;--d:${(-(n * 0.71) % 3).toFixed(2)}s;filter:drop-shadow(0 0 5px ${c})"/>
+        const x0 = i * lw, sag = 20 + ((i * 7) % 3) * 4;
+        const cy = 4 + sag * 2;
+        wire += ` Q${(x0 + lw / 2).toFixed(1)} ${cy} ${(x0 + lw).toFixed(1)} 4`;
+        for (let j = 1; j <= 5; j++) {
+          const t = j / 6, bx = x0 + lw * t, by = 4 + 2 * (1 - t) * t * (cy - 4);
+          const slope = Math.atan2(2 * (1 - 2 * t) * (cy - 4), lw) * 180 / Math.PI;
+          const ci = seq[n % seq.length], tilt = slope * 0.35 + (((n * 37) % 11) - 5) * 1.6;
+          const tm = `--t:${(2.6 + (n * 0.53) % 2.4).toFixed(2)}s;--d:${(-((n * 1.37) % 4)).toFixed(2)}s`;
+          const tr = `translate(${bx.toFixed(1)} ${by.toFixed(1)}) rotate(${tilt.toFixed(1)})`;
+          glows += `<circle class="glow" transform="${tr}" cx="0" cy="13" r="17" fill="url(#hg${ci})" style="${tm}"/>`;
+          bulbs += `<g transform="${tr}">
+            <path d="M-2.6 -0.5h5.2l-0.4 5.5h-4.4z" fill="#1f3326"/><path d="M-2.2 0h1.2v4.8h-0.9z" fill="rgba(255,255,255,0.18)"/>
+            <path class="glass" style="${tm}" d="M0 4.5C4.6 6.2 5.8 13 0 21C-5.8 13 -4.6 6.2 0 4.5Z" fill="url(#lg${ci})"/>
+            <ellipse cx="-1.7" cy="10" rx="0.9" ry="2.6" fill="#fff" opacity="0.55"/>
           </g>`;
           n++;
         }
       }
-      lights.innerHTML = `<svg viewBox="0 0 ${w} 70" preserveAspectRatio="none"><path class="wire" d="${wire}"/>${bulbs}</svg>`;
+      lights.innerHTML = `<svg viewBox="0 0 ${w} 74" preserveAspectRatio="none"><defs>${defs}</defs>
+        ${glows}
+        <path d="${wire}" fill="none" stroke="#14231a" stroke-width="1.8"/>
+        <path d="${wire}" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.6" transform="translate(0 -0.6)"/>
+        ${bulbs}</svg>`;
     }
     drawLights();
     new ResizeObserver(drawLights).observe(lights);
+
+    /* --- santa hat on the profile picture --- */
+    const hat = document.createElement('div');
+    hat.className = 'santa'; hat.setAttribute('aria-hidden', 'true');
+    hat.innerHTML = `<svg viewBox="0 0 64 56">
+      <defs>
+        <linearGradient id="hatRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0384a"/><stop offset="1" stop-color="#9d0f1f"/></linearGradient>
+        <linearGradient id="hatFur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9e2ec"/></linearGradient>
+      </defs>
+      <path d="M8 43C9 27 20 9 38 6C48 4.5 55 10 55 19C51 15 46 14 43 17C47 25 49 33 50 42Z" fill="url(#hatRed)"/>
+      <path d="M38 6C48 4.5 55 10 55 19C51 15 46 14 43 17C40 12 37 9 31 8C33 7 35.5 6.4 38 6Z" fill="rgba(0,0,0,0.22)"/>
+      <path d="M16 36C18 25 24 15 32 11" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M5 40.5C5 36 9 35 13 36C18 34 24 35.5 29 34.5C35 33.5 42 35 47 34.5C52 34 56 36 56 40.5C56 45 52 47.5 47 47C41 48.5 35 47 29 48C23 49 17 47.5 12 48C7.5 48.5 5 45 5 40.5Z" fill="url(#hatFur)"/>
+      <g fill="#fff" opacity="0.9"><circle cx="12" cy="38" r="1.4"/><circle cx="24" cy="37.5" r="1.2"/><circle cx="37" cy="37" r="1.4"/><circle cx="49" cy="38" r="1.2"/></g>
+      <g class="pom"><circle cx="52" cy="24" r="6.4" fill="url(#hatFur)"/><circle cx="50.3" cy="22.2" r="2.2" fill="#fff"/></g>
+    </svg>`;
+    document.querySelector('.pfp')?.appendChild(hat);
   }
 
   /* copy Discord username */
