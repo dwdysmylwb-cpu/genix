@@ -318,54 +318,41 @@
     color: rgba(255,255,255,0.45);
   }
 
-  /* ---------- section list on the right edge ---------- */
-  .secnav {
-    position: fixed; right: 26px; top: 50%; z-index: 60;
-    display: none; flex-direction: column; gap: 2px;
-    transform: translateY(-50%);
-    opacity: 0; transition: opacity 0.8s ease 0.6s;
+  /* ---------- scroll rail (right edge): how far down the page you are ----------
+     a hairline that fills as you scroll, a glowing dot for "you are here", and a tick for
+     each part of the page (hover a tick for its name, click to go there) */
+  .rail {
+    position: fixed; right: 22px; top: 50%; z-index: 60;
+    width: 26px; height: min(46vh, 380px); transform: translateY(-50%);
+    display: none; opacity: 0; transition: opacity 0.8s ease 0.6s;
   }
-  @media (min-width: 1360px) and (hover: hover) { .secnav { display: flex; } }
-  body.entered .secnav { opacity: 1; }
-  .secnav button {
-    position: relative; display: block; border: 0; background: none; text-align: left;
-    padding: 5px 0 5px 14px; font: inherit; font-size: 0.74rem; color: #6c6c72;
-    transition: color 0.3s;
+  @media (min-width: 1180px) and (hover: hover) { .rail { display: block; } }
+  body.entered .rail { opacity: 1; }
+  .rail .line { position: absolute; right: 0; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.12); }
+  .rail .fill { position: absolute; right: 0; top: 0; width: 1px; height: var(--rp, 0%); background: linear-gradient(rgba(255,255,255,0.15), rgba(255,255,255,0.85)); }
+  .rail .dot {
+    position: absolute; right: -2.5px; top: var(--rp, 0%); width: 6px; height: 6px; margin-top: -3px;
+    border-radius: 50%; background: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.8); pointer-events: none;
   }
-  .secnav button::before {
-    content: ""; position: absolute; left: 0; top: 50%; width: 2px; height: 0; border-radius: 2px;
-    background: var(--white); transform: translateY(-50%); transition: height 0.4s cubic-bezier(.22,1,.36,1);
+  /* at the very top the dot drifts downward: there's more below */
+  .rail.top .dot { animation: railHint 2.4s ease-in-out infinite; }
+  @keyframes railHint { 0%, 100% { transform: translateY(0); opacity: 1; } 55% { transform: translateY(18px); opacity: 0.3; } }
+  .rail .tick { position: absolute; right: 0; width: 26px; height: 16px; margin-top: -8px; border: 0; padding: 0; background: none; }
+  .rail .tick::before {
+    content: ""; position: absolute; right: 0; top: 50%; width: 7px; height: 1px;
+    background: rgba(255,255,255,0.32); transition: width 0.35s cubic-bezier(.22,1,.36,1), background 0.35s;
   }
-  .secnav button:hover { color: #c8c8cc; }
-  .secnav button.on { color: var(--white); }
-  .secnav button.on::before { height: 14px; }
-  .secnav .grp { font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: #48484d; padding: 12px 0 4px 14px; font-family: ui-monospace, "SF Mono", Consolas, monospace; }
-  .secnav .grp:first-child { padding-top: 0; }
+  .rail .tick:hover::before, .rail .tick.on::before { width: 15px; background: #fff; }
+  .rail .tick span {
+    position: absolute; right: 26px; top: 50%; transform: translate(8px, -50%);
+    white-space: nowrap; font-size: 0.72rem; color: #e8e8ea;
+    padding: 4px 9px; border-radius: 7px; background: rgba(20,20,22,0.88); border: 1px solid rgba(255,255,255,0.1);
+    opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.35s cubic-bezier(.22,1,.36,1);
+  }
+  /* the name shows on hover, and briefly whenever you scroll into a new part */
+  .rail .tick:hover span, .rail .tick.peek span { opacity: 1; transform: translate(0, -50%); }
+  @media (prefers-reduced-motion: reduce) { .rail.top .dot { animation: none; } }
 
-  /* ---------- "scroll down" badge ---------- */
-  .scrollhint {
-    position: fixed; right: 28px; bottom: 28px; z-index: 60;
-    width: 92px; height: 92px; border: 0; padding: 0; background: none; border-radius: 50%;
-    display: grid; place-items: center; color: #d6d6d8;
-    opacity: 0; transform: translateY(12px); pointer-events: none;
-    transition: opacity 0.7s ease, transform 0.8s cubic-bezier(.22,1,.36,1);
-  }
-  body.entered .scrollhint.show { opacity: 1; transform: none; pointer-events: auto; transition-delay: 1.2s; }
-  .scrollhint svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: hintSpin 14s linear infinite; }
-  .scrollhint text { font-size: 9.2px; letter-spacing: 0.18em; text-transform: uppercase; fill: currentColor; font-family: ui-monospace, "SF Mono", Consolas, monospace; }
-  .scrollhint .arrow {
-    width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
-    transition: background 0.3s, transform 0.3s;
-  }
-  .scrollhint .arrow svg { position: static; width: 16px; height: 16px; fill: currentColor; animation: hintBob 2.2s ease-in-out infinite; }
-  .scrollhint:hover .arrow { background: rgba(255,255,255,0.14); transform: scale(1.06); }
-  @keyframes hintSpin { to { transform: rotate(360deg); } }
-  @keyframes hintBob { 50% { transform: translateY(3px); } }
-  /* only where there's empty space beside the cards, so it never covers anything */
-  .scrollhint { display: none; }
-  @media (min-width: 1360px) and (hover: hover) { .scrollhint { display: grid; } }
-  @media (prefers-reduced-motion: reduce) { .scrollhint svg, .scrollhint .arrow svg { animation: none; } }
   .intro { font-size: 1.35rem; line-height: 1.45; font-weight: 300; letter-spacing: -0.01em; max-width: 560px; }
   .intro b { font-weight: 500; }
   .links { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -1034,17 +1021,10 @@
     </footer>
   </div>
 
-<!-- section list on the right edge (wide screens): shows where you are, click to jump -->
-<nav class="secnav" id="secnav" aria-label="Sections"></nav>
-
-<!-- "scroll" badge on the first screen: text going round in a circle, fades once you scroll -->
-<button class="scrollhint" id="scrollHint" type="button" aria-label="Scroll down">
-  <svg viewBox="0 0 100 100" aria-hidden="true">
-    <defs><path id="hintCircle" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1 -74 0"/></defs>
-    <text><textPath href="#hintCircle" textLength="228">scroll down · scroll down · scroll down ·</textPath></text>
-  </svg>
-  <span class="arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v12.2l5.6-5.6L20 12l-8 8-8-8 1.4-1.4 5.6 5.6z"/></svg></span>
-</button>
+<!-- scroll rail on the right edge (wide screens): progress line, "you are here" dot, a tick per section -->
+<div class="rail top" id="rail" aria-label="Page sections">
+  <div class="line"></div><div class="fill"></div><div class="dot"></div>
+</div>
 
 <!-- mini player, docked at the bottom right while the player card is off screen -->
 <div class="mini" id="mini" role="region" aria-label="Music">
@@ -1536,50 +1516,59 @@
   // tick on the minute, then every minute
   setTimeout(() => { tickClock(); setInterval(tickClock, 60000); }, 60000 - Date.now() % 60000 + 50);
 
-  /* ---------- section list on the right edge ---------- */
-  const SECTIONS = [
-    ['me', [['Profile', '.profile'], ['My code', '#codeCard'], ['About', '.about'], ['Music', '.player']]],
-    ['work', [['Tools', '.card.span-3:not(.work):not(.contact)'], ['Projects', '#work'], ['Contact', '.contact']]],
-    ['end', [['Say hi', '#outro']]]
+  /* ---------- scroll rail ---------- */
+  const RAIL = [
+    ['Profile', '.profile'], ['About & music', '.about'], ['Tools', '.card.span-3:not(.work):not(.contact)'],
+    ['Projects', '#work'], ['Contact', '.contact'], ['Say hi', '#outro']
   ];
-  const navItems = [];
-  $('secnav').innerHTML = '';
-  SECTIONS.forEach(([group, items]) => {
-    const g = document.createElement('div'); g.className = 'grp'; g.textContent = group; $('secnav').append(g);
-    items.forEach(([label, sel]) => {
-      const el = document.querySelector(sel);
-      if (!el) return;
-      const b = document.createElement('button');
-      b.type = 'button'; b.textContent = label;
-      b.onclick = () => el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      $('secnav').append(b);
-      navItems.push([b, el]);
+  const rail = $('rail');
+  const ticks = RAIL.map(([label, sel]) => {
+    const el = document.querySelector(sel);
+    if (!el) return null;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tick'; b.setAttribute('aria-label', label);
+    b.innerHTML = `<span>${label}</span>`;
+    b.onclick = () => el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    rail.append(b);
+    return { b, el, at: 0 };
+  }).filter(Boolean);
+  // the rail is a map of the whole page: a tick sits where its section is on the page,
+  // and the dot is where the middle of your screen is
+  const pageH = () => Math.max(1, document.documentElement.scrollHeight);
+  function placeTicks() {
+    const h = pageH();
+    ticks.forEach(t => {
+      const r = t.el.getBoundingClientRect();
+      t.at = Math.max(0, Math.min(1, (r.top + scrollY + r.height / 2) / h));
+      t.b.style.top = (t.at * 100).toFixed(2) + '%';
     });
-  });
-  // the active one is the section closest to the middle of the screen
-  let navRaf = 0;
-  function syncNav() {
-    navRaf = 0;
-    const mid = innerHeight / 2;
-    // distance of each section from the middle of the screen (0 when it covers the middle)
-    const ds = navItems.map(([, el]) => {
-      const r = el.getBoundingClientRect();
-      return r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
-    });
-    const min = Math.min(...ds);
-    // cards that share a row (profile + my code, about + music) light up together
-    navItems.forEach(([b], i) => b.classList.toggle('on', ds[i] <= min + 1));
+    syncRail();
   }
-  addEventListener('scroll', () => { if (!navRaf) navRaf = requestAnimationFrame(syncNav); }, { passive: true });
-  addEventListener('resize', syncNav);
-  syncNav();
-
-  /* ---------- "scroll down" badge: only on the first screen ---------- */
-  const hint = $('scrollHint');
-  const syncHint = () => hint.classList.toggle('show', scrollY < 60);
-  addEventListener('scroll', syncHint, { passive: true });
-  syncHint();
-  hint.onclick = () => scrollBy({ top: innerHeight * 0.8, behavior: 'smooth' });
+  let railActive = null, peekTimer, railRaf = 0;
+  function syncRail() {
+    railRaf = 0;
+    const p = Math.max(0, Math.min(1, (scrollY + innerHeight / 2) / pageH()));
+    rail.style.setProperty('--rp', (p * 100).toFixed(2) + '%');
+    rail.classList.toggle('top', scrollY < 40);
+    // the nearest tick is "here"; its name pops up for a moment when it changes
+    let near = null, nd = Infinity;
+    ticks.forEach(t => { const d = Math.abs(t.at - p); if (d < nd) { nd = d; near = t; } });
+    ticks.forEach(t => t.b.classList.toggle('on', t === near));
+    if (near && near !== railActive) {
+      if (railActive) {
+        ticks.forEach(t => t.b.classList.remove('peek'));
+        near.b.classList.add('peek');
+        clearTimeout(peekTimer);
+        peekTimer = setTimeout(() => near.b.classList.remove('peek'), 1300);
+      }
+      railActive = near;
+    }
+  }
+  addEventListener('scroll', () => { if (!railRaf) railRaf = requestAnimationFrame(syncRail); }, { passive: true });
+  addEventListener('resize', placeTicks);
+  // the page grows a little as cards, fonts and images settle, so measure again
+  new ResizeObserver(() => placeTicks()).observe(document.body);
+  placeTicks();
 
   /* ---------- snow ---------- */
   const sc = $('snow'), sx = sc.getContext('2d');
