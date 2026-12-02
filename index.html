@@ -1767,7 +1767,7 @@
     const num = n => String(n).padStart(2, '0');
     return `<${tag} class="pcard" data-i="${i}"${extra}>
       <span class="pidx">${num(i + 1)} / ${num(PROJECTS.length)}</span>
-      <img class="plogo" src="${esc(logoOf(p.tech[0]) || '')}" alt="">
+      <img class="plogo" src="${esc(p.icon || logoOf(p.tech[0]) || '')}" alt="">
       <h3>${esc(p.title)}</h3>
       <p>${esc(p.desc)}</p>
       <div class="ptech">${p.tech.map(t => logoOf(t) ? `<img src="${esc(logoOf(t))}" alt="${esc(t)}" title="${esc(t)}">` : '').join('')}</div>

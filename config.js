@@ -64,6 +64,7 @@ window.GENIX_CONFIG = {
     { "name": "Discord",  "color": "#5865f2", "logo": "https://cdn.simpleicons.org/discord/white" }
   ],
   "projects": [
+    { "title": "ClipFit",        "desc": "Shrinks game clips to fit Discord's upload limit, right in the browser.", "tech": ["HTML", "Claude"], "url": "clip/", "icon": "clip/favicon.svg" },
     { "title": "Discord AI Bot", "desc": "A bot that answers questions and helps run the server.", "tech": ["Python", "Claude", "Discord"], "url": "" },
     { "title": "Java Project",   "desc": "Describe one of your Java projects here.",               "tech": ["Java", "IntelliJ"],           "url": "" },
     { "title": "This site",      "desc": "Personal site with live Discord presence and music.",    "tech": ["HTML", "VS Code", "Claude"],  "url": "" }
