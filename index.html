@@ -665,45 +665,48 @@
     .proj .go { grid-row: 1; grid-column: 2; }
   }
 
-  /* ---------- projects deck ---------- */
-  .work { padding: 24px 28px 34px; overflow: hidden; }
-  .deck { position: relative; height: 250px; margin-top: 6px; }
-  .pcard {
-    --off: 0;
-    position: absolute; left: 50%; top: 8px;
-    width: min(340px, 78%);
-    padding: 22px 22px 20px;
-    border-radius: 18px;
-    text-align: left; font: inherit; color: var(--white); cursor: url("cursor-hover.svg") 16 16, pointer;
-    /* light frosted glass: brighter than the clear cards around it, so each project pops */
-    background: linear-gradient(150deg, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0.07) 55%, rgba(255,255,255,0.04) 100%);
-    border: 1px solid rgba(255,255,255,0.22);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(255,255,255,0.06), 0 18px 40px rgba(0,0,0,0.35);
-    backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
-    transform:
-      translateX(calc(-50% + var(--off) * 58%))
-      translateY(calc(max(var(--off), calc(var(--off) * -1)) * 12px))
-      rotate(calc(var(--off) * 3deg))
-      scale(calc(1 - max(var(--off), calc(var(--off) * -1)) * 0.07));
-    filter: brightness(calc(1 - max(var(--off), calc(var(--off) * -1)) * 0.3))
-            blur(calc(max(var(--off), calc(var(--off) * -1)) * 1.5px));
-    /* slow and settled: a gentle ease, no overshoot; the stacking order swaps halfway through */
-    transition: transform 1.5s cubic-bezier(.45,0,.2,1), filter 1.3s ease, opacity 0.6s ease,
-                z-index 0s linear 0.6s, box-shadow 0.5s;
+  /* ---------- portfolio: a list of names on the left, a big preview window on the right ---------- */
+  .work { padding: 24px 28px 30px; overflow: hidden; }
+  .pf { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 34px; align-items: center; margin-top: 8px; }
+  .pf-list { display: flex; flex-direction: column; gap: 2px; }
+  .pf-item {
+    position: relative; display: block; padding: 14px 0 14px 20px; text-decoration: none; color: inherit;
+    border-left: 2px solid rgba(255,255,255,0.08); transition: border-color 0.4s;
   }
-  /* a card that has to cross to the other side fades out, moves while invisible, then fades back in */
-  .pcard.jump { opacity: 0; transition: opacity 0.45s ease; }
-  .pcard.jump.land { transition: opacity 0.9s ease 0.5s; }
-  .pcard:not(.front):hover { filter: brightness(0.95) blur(0); }
-  .pcard.front { cursor: url("cursor.svg") 16 16, default; }
-  .pcard.front:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 24px 50px rgba(0,0,0,0.45); }
-  .pcard .plogo { width: 34px; height: 34px; object-fit: contain; display: block; }
-  .pcard h3 { margin-top: 16px; font-size: 1.3rem; font-weight: 600; letter-spacing: -0.02em; }
-  .pcard p { margin-top: 6px; font-size: 0.9rem; line-height: 1.5; color: #d3dae2; }
-  .pcard .ptech { display: flex; gap: 10px; margin-top: 16px; }
-  .pcard .ptech img { width: 18px; height: 18px; object-fit: contain; }
-  .pcard:focus { outline: none; }
-  @media (max-width: 820px) { .deck { height: 270px; } .pcard { width: 80%; } }
+  .pf-item::before {
+    content: ""; position: absolute; left: -2px; top: 0; width: 2px; height: 0; background: var(--c, #fff);
+    box-shadow: 0 0 12px var(--c, #fff); transition: height 0.5s cubic-bezier(.22,1,.36,1);
+  }
+  .pf-item.on::before { height: 100%; }
+  .pf-item h3 { display: flex; align-items: center; gap: 10px; font-size: 1.7rem; font-weight: 600; letter-spacing: -0.035em; color: #6f6f75; transition: color 0.35s; }
+  .pf-item.on h3, .pf-item:hover h3 { color: var(--white); }
+  .pf-item h3 .open { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,0.08); opacity: 0; transform: translateX(-6px); transition: opacity 0.35s, transform 0.45s cubic-bezier(.22,1,.36,1), background 0.25s; }
+  .pf-item h3 .open svg { width: 13px; height: 13px; fill: currentColor; transform: rotate(-45deg); }
+  .pf-item.on h3 .open { opacity: 1; transform: none; }
+  .pf-item a.pf-item:hover .open, .pf-item.on:hover .open { background: rgba(255,255,255,0.16); }
+  .pf-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.55s cubic-bezier(.22,1,.36,1), opacity 0.4s; opacity: 0; }
+  .pf-item.on .pf-more { grid-template-rows: 1fr; opacity: 1; }
+  .pf-more > div { overflow: hidden; }
+  .pf-more p { margin-top: 6px; font-size: 0.92rem; line-height: 1.55; color: #a9b2bd; max-width: 340px; }
+  .pf-tech { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .pf-tech span { display: inline-flex; align-items: center; gap: 6px; font-size: 0.74rem; color: #c9ced6; padding: 4px 9px 4px 6px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); }
+  .pf-tech img { width: 14px; height: 14px; object-fit: contain; }
+
+  .pf-view { perspective: 1400px; }
+  .pf-win {
+    position: relative; border-radius: 14px; overflow: hidden; background: #0b0b0d;
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 30px 70px rgba(0,0,0,0.55), 0 0 70px var(--glow, transparent);
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.6s cubic-bezier(.22,1,.36,1), box-shadow 0.7s ease;
+  }
+  .pf-win.has-link { cursor: url("cursor-hover.svg") 16 16, pointer; }
+  .pf-bar { height: 30px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.035); border-bottom: 1px solid rgba(255,255,255,0.07); }
+  .pf-url { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.7rem; color: #8e8e93; padding: 3px 12px; border-radius: 6px; background: rgba(255,255,255,0.05); max-width: 80%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pf-shots { position: relative; aspect-ratio: 16 / 10; }
+  .pf-shots img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transform: scale(1.045); transition: opacity 0.6s ease, transform 1s cubic-bezier(.22,1,.36,1); }
+  .pf-shots img.on { opacity: 1; transform: none; }
+  @media (max-width: 820px) { .pf { grid-template-columns: 1fr; gap: 20px; } .pf-view { order: -1; } }
 
   /* ---------- my code ---------- */
   .code { display: flex; flex-direction: column; padding: 22px; }
@@ -778,7 +781,6 @@
     .intro { font-size: 1.15rem; }
   }
 
-  .deck-hint { display: none; text-align: center; font-size: 0.72rem; color: var(--grey); margin-top: 4px; }
 
   /* ---------- phones ---------- */
   @media (max-width: 560px) {
@@ -800,13 +802,9 @@
     .tile .ico { width: 44px; height: 44px; }
     .tile img { width: 34px; height: 34px; }
 
-    /* projects deck: tighter, swipeable */
+    /* portfolio: preview on top, names below */
     .work { padding: 20px 16px 22px; }
-    .deck { height: 212px; touch-action: pan-y; }
-    .pcard { width: 76%; padding: 18px; }
-    .pcard h3 { font-size: 1.15rem; margin-top: 12px; }
-    .pcard p { font-size: 0.86rem; }
-    .deck-hint { display: block; }
+    .pf-item h3 { font-size: 1.35rem; }
 
     .contact { padding: 24px 20px; }
     .contact h2 { font-size: 1.4rem; }
@@ -973,11 +971,16 @@
         <div class="tiles" id="tiles"></div>
       </div>
 
-      <!-- projects: a fanned deck, click a card to bring it to the front (filled by script) -->
+      <!-- portfolio: hover a name on the left, its preview shows in the window on the right (filled by script) -->
       <div class="card span-3 work" id="work">
         <div class="title">Portfolio</div>
-        <div class="deck" id="deck"></div>
-        <div class="deck-hint">Swipe to see more</div>
+        <div class="pf">
+          <div class="pf-list" id="pfList"></div>
+          <div class="pf-view"><div class="pf-win" id="pfWin">
+            <div class="pf-bar"><span class="pf-url" id="pfUrl"></span></div>
+            <div class="pf-shots" id="pfShots"></div>
+          </div></div>
+        </div>
       </div>
 
       <!-- contact -->
@@ -1758,73 +1761,50 @@
     tiltCard = c;
   });
   document.addEventListener('pointerleave', () => { if (tiltCard) { settle(tiltCard); tiltCard = null; } });
-  /* ---------- projects: fanned deck ---------- */
+  /* ---------- portfolio ---------- */
   const logoOf = name => STACK.find(s => s.name.toLowerCase() === name.toLowerCase())?.logo;
-  let front = 0;
-  $('deck').innerHTML = PROJECTS.map((p, i) => {
-    const tag = p.url ? 'a' : 'button';
-    const extra = p.url ? ` href="${esc(p.url)}" target="_blank" rel="noopener"` : ' type="button"';
-    const num = n => String(n).padStart(2, '0');
-    return `<${tag} class="pcard" data-i="${i}"${extra}>
-      <span class="pidx">${num(i + 1)} / ${num(PROJECTS.length)}</span>
-      <img class="plogo" src="${esc(p.icon || logoOf(p.tech[0]) || '')}" alt="">
-      <h3>${esc(p.title)}</h3>
-      <p>${esc(p.desc)}</p>
-      <div class="ptech">${p.tech.map(t => logoOf(t) ? `<img src="${esc(logoOf(t))}" alt="${esc(t)}" title="${esc(t)}">` : '').join('')}</div>
+  const rgba = (hex, a) => { const h = (hex || '#ffffff').replace('#', ''); const n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+  const pfUrl = p => { try { const u = new URL(p.url || '', location.href); return (u.host + u.pathname).replace(/\/$/, ''); } catch { return location.host; } };
+  $('pfList').innerHTML = PROJECTS.map((p, i) => {
+    const tag = p.url ? 'a' : 'div';
+    const link = p.url ? ` href="${esc(p.url)}"` : ' tabindex="0"';
+    const tech = (p.tech || []).map(t => `<span>${logoOf(t) ? `<img src="${esc(logoOf(t))}" alt="">` : ''}${esc(t)}</span>`).join('');
+    return `<${tag} class="pf-item" data-i="${i}"${link} style="--c:${esc(p.color || '#f4f4f5')}">
+      <h3>${esc(p.title)}${p.url ? '<span class="open" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 11h11.2l-4.6-4.6L13 5l7 7-7 7-1.4-1.4 4.6-4.6H5z"/></svg></span>' : ''}</h3>
+      <div class="pf-more"><div><p>${esc(p.desc)}</p><div class="pf-tech">${tech}</div></div></div>
     </${tag}>`;
   }).join('');
-  const pcards = [...$('deck').querySelectorAll('.pcard')];
-  function layDeck(first) {
-    const n = pcards.length;
-    pcards.forEach((c, i) => {
-      let off = i - front;
-      if (off > n / 2) off -= n;                 // wrap so the deck stays balanced left/right
-      if (off < -n / 2) off += n;
-      const prev = c.dataset.off === undefined ? off : +c.dataset.off;
-      c.dataset.off = off;
-      const place = () => {
-        c.style.setProperty('--off', off);
-        c.style.zIndex = 10 - Math.abs(off);
-        c.classList.toggle('front', off === 0);
-      };
-      if (!first && Math.abs(off - prev) > 1) {
-        // would sweep across the whole deck: fade out, jump while hidden, fade back in
-        c.classList.add('jump');
-        setTimeout(() => {
-          c.style.transition = 'none';
-          place();
-          void c.offsetWidth;                    // apply the new spot with no animation
-          c.style.transition = '';
-          c.classList.add('land');
-          requestAnimationFrame(() => c.classList.remove('jump'));
-          setTimeout(() => c.classList.remove('land'), 1500);
-        }, 450);
-      } else place();
-      c.tabIndex = 0;
-    });
+  $('pfShots').innerHTML = PROJECTS.map((p, i) => `<img src="${esc(p.image || '')}" alt="${esc(p.title)} preview" data-i="${i}" loading="lazy">`).join('');
+  const pfItems = [...$('pfList').children], pfImgs = [...$('pfShots').children];
+  let pfNow = -1;
+  function pfShow(i) {
+    if (i === pfNow || !PROJECTS[i]) return;
+    pfNow = i;
+    const p = PROJECTS[i];
+    pfItems.forEach((el, k) => el.classList.toggle('on', k === i));
+    pfImgs.forEach((el, k) => el.classList.toggle('on', k === i));
+    $('pfUrl').textContent = pfUrl(p);
+    $('pfWin').style.setProperty('--glow', rgba(p.color, 0.22));
+    $('pfWin').classList.toggle('has-link', !!p.url);
   }
-  let deckBusy = false;
-  pcards.forEach((c, i) => c.addEventListener('click', e => {
-    if (i === front) return;
-    e.preventDefault();
-    if (deckBusy) return;                        // let one move finish before the next
-    deckBusy = true; setTimeout(() => deckBusy = false, 1300);
-    front = i; layDeck();
-  }));
-  layDeck(true);
-
-  // swipe the deck left/right with a finger
-  let swipeX = null, swipeY = null;
-  $('deck').addEventListener('touchstart', e => { swipeX = e.touches[0].clientX; swipeY = e.touches[0].clientY; }, { passive: true });
-  $('deck').addEventListener('touchend', e => {
-    if (swipeX === null) return;
-    const dx = e.changedTouches[0].clientX - swipeX, dy = e.changedTouches[0].clientY - swipeY;
-    swipeX = null;
-    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) || deckBusy || pcards.length < 2) return;
-    deckBusy = true; setTimeout(() => deckBusy = false, 1300);
-    front = (front + (dx < 0 ? 1 : -1) + pcards.length) % pcards.length;
-    layDeck();
-  }, { passive: true });
+  pfItems.forEach((el, i) => {
+    el.addEventListener('mouseenter', () => pfShow(i));
+    el.addEventListener('focus', () => pfShow(i));
+    // on a phone the first tap picks it, the second opens it
+    el.addEventListener('click', e => { if (pfNow !== i) { e.preventDefault(); pfShow(i); } });
+  });
+  // clicking the preview opens the project shown in it
+  $('pfWin').addEventListener('click', () => { const p = PROJECTS[pfNow]; if (p && p.url) location.href = p.url; });
+  // the window tilts a little toward the mouse
+  const pfView = $('pfWin').parentElement;
+  pfView.addEventListener('mousemove', e => {
+    const r = pfView.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    $('pfWin').style.setProperty('--ry', (x * 7).toFixed(2) + 'deg');
+    $('pfWin').style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg');
+  });
+  pfView.addEventListener('mouseleave', () => { $('pfWin').style.setProperty('--ry', '0deg'); $('pfWin').style.setProperty('--rx', '0deg'); });
+  pfShow(0);
 
   /* cards slide in from the side they sit on */
   document.querySelectorAll('.card').forEach(c => {

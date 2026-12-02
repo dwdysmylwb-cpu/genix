@@ -64,7 +64,7 @@ window.GENIX_CONFIG = {
     { "name": "Discord",  "color": "#5865f2", "logo": "https://cdn.simpleicons.org/discord/white" }
   ],
   "projects": [
-    { "title": "ClipFit",   "desc": "Shrinks game clips to fit Discord's upload limit, right in the browser.", "tech": ["HTML", "Claude"], "url": "clip/", "icon": "clip/favicon.svg" },
-    { "title": "This site", "desc": "My personal site with live Discord presence, music and a lot of small details.", "tech": ["HTML", "VS Code", "Claude"], "url": "" }
+    { "title": "ClipFit",   "desc": "Shrinks game clips to fit Discord's upload limit, right in the browser. Nothing gets uploaded.", "tech": ["HTML", "Claude"], "url": "clip/", "image": "work/clipfit.jpg", "color": "#3d8bff" },
+    { "title": "This site", "desc": "My personal site with live Discord presence, music and a lot of small details.", "tech": ["HTML", "VS Code", "Claude"], "url": "", "image": "work/site.jpg", "color": "#f4f4f5" }
   ]
 };

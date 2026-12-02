@@ -479,7 +479,8 @@
 
   /* cookie notice: shows once, a moment after the page opens */
   try {
-    if (!localStorage.getItem('clipfitCookies')) setTimeout(() => $('cookie').classList.add('show'), 1400);
+    // ?shot is used when taking preview screenshots of the page
+    if (!localStorage.getItem('clipfitCookies') && !/[?&]shot(&|=|$)/.test(location.search)) setTimeout(() => $('cookie').classList.add('show'), 1400);
   } catch {}
   $('cookieOk').onclick = () => { $('cookie').classList.remove('show'); try { localStorage.setItem('clipfitCookies', '1'); } catch {} };
 
