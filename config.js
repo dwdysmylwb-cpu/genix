@@ -4,7 +4,7 @@ window.GENIX_CONFIG = {
     "nameSource": "custom",
     "customName": "Genix",
     "role": "AI Developer",
-    "bio": "I build **AI tools, bots and apps** in Java, Python and HTML, working side by side with Claude to turn ideas into real things.",
+    "bio": "I build **AI tools, bots and apps** in Java, Python, C++, C# and HTML, working side by side with Claude to turn ideas into real things.",
     "githubUrl": "https://github.com/dwdysmylwb-cpu"
   },
   "typing": {
@@ -17,7 +17,7 @@ window.GENIX_CONFIG = {
   },
   "enterText": "Click to enter",
   "about": [
-    "I'm a developer who codes in Java, Python and HTML, and uses AI to build faster. Discord bots, tools, websites, whatever the idea needs.",
+    "I'm a developer who codes in Java, Python, C++, C# and HTML, and uses AI to build faster. Discord bots, tools, desktop apps, websites, whatever the idea needs.",
     "I like moving fast. Prototype with Claude in hours, then clean it up into something solid, simple and reliable."
   ],
   "contact": {
@@ -48,6 +48,8 @@ window.GENIX_CONFIG = {
   "stack": [
     { "name": "Java",     "color": "#f89820", "logo": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" },
     { "name": "Python",   "color": "#3776ab", "logo": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" },
+    { "name": "C++",      "color": "#00599c", "logo": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg" },
+    { "name": "C#",       "color": "#9b4f96", "logo": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg" },
     { "name": "HTML",     "color": "#e34f26", "logo": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" },
     { "name": "Claude",   "color": "#d97757", "logo": "https://cdn.simpleicons.org/claude" },
     { "name": "VS Code",  "color": "#007acc", "logo": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" },

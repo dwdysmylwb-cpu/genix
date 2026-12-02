@@ -787,7 +787,8 @@
     </footer>
   </div>
 
-<script src="config.js"></script>
+<!-- always load the newest config (no stale browser cache after you publish from the editor) -->
+<script>document.write('<script src="config.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
   /* ==================== CONTENT ====================
      Everything you can change lives in config.js (or use the editor at edit.html).
@@ -1361,9 +1362,13 @@
     [72, 114, -20, 0.50, 1], [83, 94,  14, 0.42, 4], [94, 104, -8, 0.46, 2],
   ];
   const scaleK = Math.max(0.55, Math.min(1, innerWidth / 1440));
+  // spread evenly across the width for however many tools there are; more tools = slightly smaller
+  const nLogos = Math.max(1, STACK.length);
+  const crowd = Math.min(1, 9 / nLogos);
   const LOGOS = STACK.map((s, i) => {
-    const [x, base, rot, sink, z] = SPOTS[i % SPOTS.length];
-    const size = Math.round(base * scaleK);
+    const [, base, rot, sink, z] = SPOTS[i % SPOTS.length];
+    const x = nLogos === 1 ? 50 : 5 + i * (90 / (nLogos - 1));
+    const size = Math.round(base * scaleK * crowd);
     return { logo: s.logo, x, size, rot, sink, z, depth: 0.6 + (i % 3) * 0.25, phase: i * 1.7,
              delay: Math.abs(i - (STACK.length - 1) / 2) * 0.06 };   // centre lands first
   });
