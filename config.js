@@ -16,6 +16,7 @@ window.GENIX_CONFIG = {
     "cursor": true
   },
   "enterText": "Click to enter",
+  "outroText": "Thanks for scrolling this far.",
   "about": [
     "I'm a developer who codes in Java, Python, C++, C# and HTML, and uses AI to build faster. Discord bots, tools, desktop apps, websites, whatever the idea needs.",
     "I like moving fast. Prototype with Claude in hours, then clean it up into something solid, simple and reliable."
