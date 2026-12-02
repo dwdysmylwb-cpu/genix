@@ -207,8 +207,11 @@
   .garland { position: absolute; top: 0; width: 320px; height: 230px; z-index: 0; pointer-events: none; overflow: hidden; }
   .garland.l { left: 0; }
   .garland.r { right: 0; transform: scaleX(-1); }
-  .garland img { position: absolute; animation: bulbs 3.6s ease-in-out infinite; }
-  .garland.r img { animation-duration: 4.1s; }
+  .garland .wire { position: absolute; inset: 0; overflow: visible; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.4)); }
+  .garland .bulb { position: absolute; overflow: hidden; animation: bulbs 3.6s ease-in-out infinite; }
+  .garland .bulb img { position: absolute; max-width: none; }
+  .garland .bulb i { position: absolute; left: 0; top: 0; right: 0; overflow: hidden; }
+  .garland.r .bulb { animation-duration: 4.1s; }
   @keyframes bulbs {
     0%, 100% { filter: brightness(0.95) drop-shadow(0 3px 3px rgba(0,0,0,0.45)); }
     50% { filter: brightness(1.3) drop-shadow(0 0 7px rgba(255,240,200,0.6)); }
@@ -216,23 +219,24 @@
 
   /* santa hat on the profile picture, every few seconds it hops and shakes itself */
   .santa {
-    position: absolute; left: -36px; top: -50px; width: 118px; z-index: 3; pointer-events: none;
-    transform-origin: 62% 86%; transform: rotate(0deg);
+    /* sized and placed from the image itself: the white brim spans 32-100% across and
+       64-100% down, tilted about 20deg. The brim's middle sits on the top of the circle. */
+    position: absolute; left: -16%; top: -40%; width: 100%; z-index: 3; pointer-events: none;
+    transform-origin: 66% 82%; transform: rotate(14deg);
     filter: drop-shadow(0 3px 3px rgba(0,0,0,0.35));
     animation: hatJig 7s ease-in-out 2s infinite;
   }
   @keyframes hatJig {
-    0%, 76%, 100% { transform: rotate(0deg) translateY(0); }
-    79% { transform: rotate(-5deg) translateY(-9px) scaleY(1.04); }
-    82% { transform: rotate(6deg) translateY(0) scaleY(0.96); }
-    85% { transform: rotate(-6deg) translateY(-4px); }
-    88% { transform: rotate(4deg) translateY(0); }
-    91% { transform: rotate(-3deg); }
-    94% { transform: rotate(2deg); }
-    97% { transform: rotate(-1deg); }
+    0%, 76%, 100% { transform: rotate(14deg) translateY(0); }
+    79% { transform: rotate(10deg) translateY(-7px) scaleY(1.04); }
+    82% { transform: rotate(19deg) translateY(0) scaleY(0.96); }
+    85% { transform: rotate(9deg) translateY(-3px); }
+    88% { transform: rotate(17deg) translateY(0); }
+    91% { transform: rotate(12deg); }
+    94% { transform: rotate(15deg); }
+    97% { transform: rotate(13deg); }
   }
-  @media (max-width: 560px) { .santa { width: 66px; left: -8px; top: -14px; } }
-  @media (prefers-reduced-motion: reduce) { .garland img, .santa { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .garland .bulb, .santa { animation: none; } }
   #sparks { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 150; pointer-events: none; }
   .span-2 { grid-column: span 2; }
   .span-3 { grid-column: span 3; }
@@ -1405,24 +1409,39 @@
       g.className = 'garland ' + side; g.setAttribute('aria-hidden', 'true');
       document.body.prepend(g);
     });
-    // several short pieces of the strand laid end to end along a sagging curve,
-    // from a point on the top edge to a point on the side edge
+    // one smooth wire along a sagging curve (top edge -> side edge), with each bulb from
+    // garland.svg cut out on its own and hung from the wire, so it bends without joints
+    // bulbs inside garland.svg (image units, 380.5 x 107.44): the stem sits 23 units into each crop
+    const BULBS = [
+      { x: 35, f: '' },                                   // red
+      { x: 159, f: '' },                                  // blue
+      { x: 35, f: 'hue-rotate(115deg) saturate(0.9)' },   // green (the red bulb, recoloured)
+      { x: 35, f: 'hue-rotate(42deg) saturate(1.1)' }     // amber
+    ];
     function hangGarlands() {
       const small = innerWidth < 560;
       const A = small ? [150, -6] : [270, -8], B = small ? [-6, 96] : [-8, 150], C = small ? [45, 52] : [70, 78];
       const P = t => [(1 - t) ** 2 * A[0] + 2 * (1 - t) * t * C[0] + t * t * B[0], (1 - t) ** 2 * A[1] + 2 * (1 - t) * t * C[1] + t * t * B[1]];
-      const N = small ? 2 : 3;
-      document.querySelectorAll('.garland').forEach(g => {
-        let html = '';
-        for (let i = 0; i < N; i++) {
-          // walk from the side edge up to the top edge (left to right), so the bulbs hang down
-          const [x0, y0] = P(1 - i / N), [x1, y1] = P(1 - (i + 1) / N);
-          const w = Math.hypot(x1 - x0, y1 - y0) * 1.04, h = w * 107.44 / 380.5;
-          const ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
-          html += `<img src="garland.svg" alt="" style="width:${w.toFixed(1)}px;left:${x0.toFixed(1)}px;top:${(y0 - h * 0.28).toFixed(1)}px;transform:rotate(${ang.toFixed(1)}deg);transform-origin:0 ${(h * 0.28).toFixed(1)}px;animation-delay:${(-i * 0.9).toFixed(1)}s">`;
-        }
-        g.innerHTML = html;
-      });
+      const s = small ? 0.36 : 0.46, gap = small ? 22 : 28;
+      // walk the curve by arc length
+      const pts = Array.from({ length: 241 }, (_, i) => P(i / 240));
+      const len = [0];
+      for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      const at = d => { let i = len.findIndex(l => l >= d); if (i < 1) i = 1; return pts[i]; };
+      let bulbs = '', n = 0;
+      for (let d = gap * 0.6; d < len[len.length - 1] - 4; d += gap, n++) {
+        const [x, y] = at(d), b = BULBS[n % BULBS.length];
+        const tilt = ((n * 37) % 13 - 6) * 1.2;          // small, uneven sway so it doesn't look stamped
+        // crop starts just under the image's own wire (13 units down); recoloured bulbs get
+        // their original green socket laid back on top so only the glass changes colour
+        const T = 14, img = `width:${(380.5 * s).toFixed(1)}px;left:${(-b.x * s).toFixed(1)}px;top:${(-T * s).toFixed(1)}px`;
+        bulbs += `<span class="bulb" style="left:${(x - 23 * s).toFixed(1)}px;top:${(y - 1).toFixed(1)}px;width:${(42 * s).toFixed(1)}px;height:${(94 * s).toFixed(1)}px;transform-origin:${(23 * s).toFixed(1)}px 0;transform:rotate(${tilt.toFixed(1)}deg);animation-delay:${(-(n * 0.77) % 3.6).toFixed(2)}s">
+          <img src="garland.svg" alt="" style="${img};${b.f ? 'filter:' + b.f : ''}">${b.f ? `<i style="height:${(36 * s).toFixed(1)}px"><img src="garland.svg" alt="" style="${img}"></i>` : ''}</span>`;
+      }
+      const wire = `M${A[0]} ${A[1]}Q${C[0]} ${C[1]} ${B[0]} ${B[1]}`;
+      const html = `<svg class="wire" width="100%" height="100%"><path d="${wire}" fill="none" stroke="#1d5528" stroke-width="${small ? 2.2 : 3}" stroke-linecap="round"/>
+        <path d="${wire}" fill="none" stroke="rgba(140,210,140,0.35)" stroke-width="1" transform="translate(0 -0.8)"/></svg>${bulbs}`;
+      document.querySelectorAll('.garland').forEach(g => g.innerHTML = html);
     }
     hangGarlands();
     addEventListener('resize', hangGarlands);
