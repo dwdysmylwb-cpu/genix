@@ -268,6 +268,14 @@
     transition: color 0.2s;
   }
   .uname:hover { color: var(--white); }
+  /* server tag, like Discord shows it next to the name */
+  .gtag {
+    display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 7px 0 5px;
+    border-radius: 6px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1);
+    font-size: 0.78rem; line-height: 1; color: var(--white);
+  }
+  .gtag img { width: 14px; height: 14px; image-rendering: pixelated; }
+  .gtag b { font-weight: 600; letter-spacing: 0.01em; }
   .uname svg { width: 15px; height: 15px; fill: currentColor; }
   .uname .i-ok { display: none; color: #7ee2a8; }
   .uname.done .i-copy { display: none; }
@@ -292,10 +300,10 @@
     margin-left: 14px; padding-left: 14px; border-left: 1px solid rgba(255,255,255,0.14);
     font-size: 0.95rem; font-weight: 500; color: #c9d3e0;
   }
-  /* round flag icon (circle-flags, MIT) */
+  /* flag icon (flag-icons, MIT): plain, no ring */
   .loc .flag {
-    width: 20px; height: 20px; flex-shrink: 0; border-radius: 50%;
-    box-shadow: 0 0 0 1.5px rgba(255,255,255,0.18), 0 2px 8px rgba(0,56,184,0.45);
+    width: 21px; height: 15.75px; flex-shrink: 0; border-radius: 2px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.45);
     transition: transform 0.5s cubic-bezier(.16,1,.3,1);
   }
   .loc:hover .flag { transform: rotate(-6deg) scale(1.1); }
@@ -474,14 +482,20 @@
     position: fixed; right: 18px; bottom: 18px; z-index: 70;
     display: flex; align-items: center; gap: 12px;
     height: 62px; padding: 0 8px 0 11px; border-radius: 31px; max-width: calc(100vw - 36px);
-    background: rgba(14,20,28,0.42);
-    border: 1px solid rgba(255,255,255,0.12);
-    backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%);
+    background: rgba(20,20,22,0.78);
+    border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    overflow: hidden;
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 16px 40px rgba(0,0,0,0.45);
     opacity: 0; transform: translateY(26px) scale(0.96); pointer-events: none;
     transition: opacity 0.6s ease, transform 0.8s cubic-bezier(.22,1,.36,1);
   }
   .mini.show { opacity: 1; transform: none; pointer-events: auto; }
+  /* how far into the song: a thin line along the bottom edge of the pill */
+  .mini::after {
+    content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: var(--mp, 0%);
+    background: rgba(255,255,255,0.7); border-radius: 0 2px 2px 0;
+  }
   .mini-art { border: 0; padding: 0; background: none; cursor: url("cursor-hover.svg") 16 16, pointer; border-radius: 50%; }
   .mini-meta { min-width: 0; width: 150px; cursor: url("cursor-hover.svg") 16 16, pointer; }
   .mini-meta b { display: block; font-size: 0.86rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -496,11 +510,7 @@
   .mini:not(.on) .mini-eq i { height: 4px !important; animation: none; }
   /* white play button wrapped in a ring that fills up with the song */
   .mini-play { position: relative; width: 48px; height: 48px; border: 0; padding: 0; background: none; cursor: url("cursor-hover.svg") 16 16, pointer; display: grid; place-items: center; flex-shrink: 0; }
-  .mini-play .ring { position: absolute; inset: 0; transform: rotate(-90deg); }
-  .mini-play .ring circle { fill: none; stroke-width: 2; }
-  .mini-play .ring .trk { stroke: rgba(255,255,255,0.14); }
-  .mini-play .ring .prog { stroke: var(--white); stroke-linecap: round; stroke-dasharray: 138.23; stroke-dashoffset: 138.23; }
-  .mini-play span { width: 38px; height: 38px; border-radius: 50%; background: var(--white); color: #0a0d12; display: grid; place-items: center; transition: transform 0.2s; box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
+  .mini-play span { width: 40px; height: 40px; border-radius: 50%; background: var(--white); color: #0a0d12; display: grid; place-items: center; transition: transform 0.2s; box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
   .mini-play:hover span { transform: scale(1.06); }
   .mini-play svg.ic { width: 15px; height: 15px; fill: currentColor; }
 
@@ -815,6 +825,8 @@
                 <svg class="i-copy" viewBox="0 0 24 24"><path d="M9 3h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2v-2h2V5H9v2H7V5a2 2 0 0 1 2-2zM5 7h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm0 2v10h10V9H5z"/></svg>
                 <svg class="i-ok" viewBox="0 0 24 24"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L21.1 7.4 19.7 6z"/></svg>
               </button>
+              <!-- Discord server tag (filled live from Discord) -->
+              <span class="gtag" id="gtag" hidden><img id="gtagIcon" alt=""><b id="gtagText"></b></span>
             </div>
             <div class="role">
               <span class="devbadge" title="Developer">
@@ -838,7 +850,7 @@
               </span>
               <!-- where I'm from: the flag drawn as an icon (not an emoji) -->
               <span class="loc" id="loc" title="Israel">
-                <img class="flag" src="flag-il.svg" alt="" width="20" height="20">
+                <img class="flag" src="flag-il.svg?v=2" alt="" width="21" height="16">
                 <span id="locText">Israel</span>
               </span>
             </div>
@@ -972,7 +984,6 @@
   <div class="mini-meta" id="miniMeta"><b id="miniTitle">Базовый минимум</b><span id="miniArtist">SABI, MIA BOYKA</span></div>
   <div class="mini-eq" id="miniEq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <button class="mini-play" id="miniPlay" type="button" aria-label="Play">
-    <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="trk" cx="24" cy="24" r="22"/><circle class="prog" id="miniRing" cx="24" cy="24" r="22"/></svg>
     <span id="miniIcon"></span>
   </button>
 </div>
@@ -1286,7 +1297,6 @@
   /* ---------- one animation loop for everything that follows the song ----------
      progress (waveform + ring), the spinning records, and the level meter */
   const discs = document.querySelectorAll('.disc');
-  const RING = 138.23;
   let angle = 0, speed = 0, lastFrame = performance.now();
   let analyser = null, freq = null;
   const eqBars = [...$('miniEq').children];
@@ -1295,7 +1305,7 @@
     const p = music.duration ? music.currentTime / music.duration : 0;
     $('waveDone').style.setProperty('--p', (p * 100).toFixed(2) + '%');
     wave.setAttribute('aria-valuenow', Math.round(p * 100));
-    $('miniRing').style.strokeDashoffset = (RING * (1 - p)).toFixed(2);
+    $('mini').style.setProperty('--mp', (p * 100).toFixed(2) + '%');
     // records speed up to one turn every ~4.5s when playing and coast to a stop on pause
     const target = music.paused ? 0 : 360 / 4500;
     speed += (target - speed) * Math.min(1, dt / (music.paused ? 900 : 600));
@@ -1958,6 +1968,17 @@
     $('pstat').className = 'pstat ' + st;
     $('pstat').title = label;
     $('uname').textContent = '@' + u.username;
+    // the server tag you wear on Discord, with its badge
+    const pg = u.primary_guild;
+    if (pg && pg.identity_enabled && pg.tag) {
+      $('gtagText').textContent = pg.tag;
+      $('gtag').title = 'Server tag: ' + pg.tag;
+      if (pg.badge && pg.identity_guild_id) {
+        $('gtagIcon').src = `https://cdn.discordapp.com/guild-tag-badges/${pg.identity_guild_id}/${pg.badge}.png?size=32`;
+        $('gtagIcon').hidden = false;
+      } else $('gtagIcon').hidden = true;
+      $('gtag').hidden = false;
+    } else $('gtag').hidden = true;
     const custom = d.activities.find(a => a.type === 4);
     const game = d.activities.find(a => a.type !== 4 && a.name !== 'Spotify');
     const icon = src => { $('art').src = src; };
