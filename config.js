@@ -5,7 +5,7 @@ window.GENIX_CONFIG = {
     "customName": "Genix",
     "role": "Developer",
     "location": "Israel",
-    "bio": "I build **tools, bots and apps** in Java, Python, C++, C# and HTML, and turn ideas into real things that work.",
+    "bio": "I build **tools, bots and apps** in Java, Python, C++, C# and HTML, with Claude as my AI helper to turn ideas into real things.",
     "githubUrl": "https://github.com/dwdysmylwb-cpu"
   },
   "typing": {
@@ -20,7 +20,7 @@ window.GENIX_CONFIG = {
   "outroText": "Thanks for scrolling this far.",
   "about": [
     "I'm a developer from Israel who codes in Java, Python, C++, C# and HTML. Discord bots, tools, desktop apps, websites, whatever the idea needs.",
-    "I like moving fast: get a first version working, then clean it up into something solid, simple and reliable. AI is one of the tools I use for help along the way."
+    "I like moving fast. I use AI, mostly Claude, to help me prototype, debug and learn, then I clean it up into something solid, simple and reliable."
   ],
   "contact": {
     "title": "Have an idea?",
@@ -46,7 +46,7 @@ window.GENIX_CONFIG = {
   "code": {
     "since": 2025,
     "favorite": "Java",
-    "focus": "Discord bots & tools",
+    "focus": "Discord bots & AI tools",
     "split": { "Java": 45, "Python": 35, "HTML": 20 }
   },
   "stackTitle": "Languages & tools",
@@ -64,8 +64,8 @@ window.GENIX_CONFIG = {
     { "name": "Discord",  "color": "#5865f2", "logo": "https://cdn.simpleicons.org/discord/white" }
   ],
   "projects": [
-    { "title": "Discord Bot",    "desc": "A bot that answers questions and helps run the server.", "tech": ["Python", "Discord"],           "url": "" },
+    { "title": "Discord AI Bot", "desc": "A bot that answers questions and helps run the server.", "tech": ["Python", "Claude", "Discord"], "url": "" },
     { "title": "Java Project",   "desc": "Describe one of your Java projects here.",               "tech": ["Java", "IntelliJ"],           "url": "" },
-    { "title": "This site",      "desc": "Personal site with live Discord presence and music.",    "tech": ["HTML", "VS Code"],            "url": "" }
+    { "title": "This site",      "desc": "Personal site with live Discord presence and music.",    "tech": ["HTML", "VS Code", "Claude"],  "url": "" }
   ]
 };
