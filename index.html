@@ -216,20 +216,20 @@
 
   /* santa hat on the profile picture, every few seconds it hops and shakes itself */
   .santa {
-    position: absolute; left: -10px; top: -17px; width: 78px; z-index: 3; pointer-events: none;
-    transform-origin: 62% 86%; transform: rotate(10deg);
+    position: absolute; left: -36px; top: -50px; width: 118px; z-index: 3; pointer-events: none;
+    transform-origin: 62% 86%; transform: rotate(0deg);
     filter: drop-shadow(0 3px 3px rgba(0,0,0,0.35));
     animation: hatJig 7s ease-in-out 2s infinite;
   }
   @keyframes hatJig {
-    0%, 76%, 100% { transform: rotate(10deg) translateY(0); }
-    79% { transform: rotate(5deg) translateY(-9px) scaleY(1.04); }
-    82% { transform: rotate(16deg) translateY(0) scaleY(0.96); }
-    85% { transform: rotate(4deg) translateY(-4px); }
-    88% { transform: rotate(14deg) translateY(0); }
-    91% { transform: rotate(7deg); }
-    94% { transform: rotate(12deg); }
-    97% { transform: rotate(9deg); }
+    0%, 76%, 100% { transform: rotate(0deg) translateY(0); }
+    79% { transform: rotate(-5deg) translateY(-9px) scaleY(1.04); }
+    82% { transform: rotate(6deg) translateY(0) scaleY(0.96); }
+    85% { transform: rotate(-6deg) translateY(-4px); }
+    88% { transform: rotate(4deg) translateY(0); }
+    91% { transform: rotate(-3deg); }
+    94% { transform: rotate(2deg); }
+    97% { transform: rotate(-1deg); }
   }
   @media (max-width: 560px) { .santa { width: 66px; left: -8px; top: -14px; } }
   @media (prefers-reduced-motion: reduce) { .garland img, .santa { animation: none; } }
@@ -1415,7 +1415,8 @@
       document.querySelectorAll('.garland').forEach(g => {
         let html = '';
         for (let i = 0; i < N; i++) {
-          const [x0, y0] = P(i / N), [x1, y1] = P((i + 1) / N);
+          // walk from the side edge up to the top edge (left to right), so the bulbs hang down
+          const [x0, y0] = P(1 - i / N), [x1, y1] = P(1 - (i + 1) / N);
           const w = Math.hypot(x1 - x0, y1 - y0) * 1.04, h = w * 107.44 / 380.5;
           const ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
           html += `<img src="garland.svg" alt="" style="width:${w.toFixed(1)}px;left:${x0.toFixed(1)}px;top:${(y0 - h * 0.28).toFixed(1)}px;transform:rotate(${ang.toFixed(1)}deg);transform-origin:0 ${(h * 0.28).toFixed(1)}px;animation-delay:${(-i * 0.9).toFixed(1)}s">`;
