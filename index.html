@@ -79,7 +79,7 @@
     --hole: -160px;            /* below zero = no hole at all until you click */
     position: fixed; inset: 0; z-index: 100;
     display: flex; align-items: center; justify-content: center;
-    cursor: url("cursor-hover.svg") 5 3, pointer; overflow: hidden;
+    cursor: url("cursor-hover.svg") 16 16, pointer; overflow: hidden;
     background: rgba(6,12,18,0.32);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -147,7 +147,7 @@
   }
   body.entered .vol { opacity: 1; transform: none; }
   .vol button {
-    width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: url("cursor-hover.svg") 5 3, pointer; flex-shrink: 0;
+    width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: url("cursor-hover.svg") 16 16, pointer; flex-shrink: 0;
     display: grid; place-items: center; background: none; color: var(--white);
     transition: background 0.2s;
   }
@@ -165,7 +165,7 @@
   .vpanel button { width: 30px; height: 30px; color: #c6d0dc; }
   .vpanel button svg { width: 14px; height: 14px; }
   .vtrack {
-    position: relative; width: 110px; height: 6px; border-radius: 6px; cursor: url("cursor-hover.svg") 5 3, pointer; flex-shrink: 0;
+    position: relative; width: 110px; height: 6px; border-radius: 6px; cursor: url("cursor-hover.svg") 16 16, pointer; flex-shrink: 0;
     background: rgba(255,255,255,0.12);
     box-shadow: inset 0 1px 3px rgba(0,0,0,0.4);
     touch-action: none;
@@ -264,7 +264,7 @@
   .uname {
     display: inline-flex; align-items: center; gap: 6px;
     border: 0; background: none; padding: 0;
-    font: inherit; font-size: 0.85rem; color: var(--grey); cursor: url("cursor-hover.svg") 5 3, pointer;
+    font: inherit; font-size: 0.85rem; color: var(--grey); cursor: url("cursor-hover.svg") 16 16, pointer;
     transition: color 0.2s;
   }
   .uname:hover { color: var(--white); }
@@ -328,7 +328,7 @@
     margin-top: 8px;
     display: flex; align-items: center; gap: 10px; width: 100%;
     padding: 10px 2px 0; border: 0; border-top: 1px solid rgba(255,255,255,0.1);
-    background: none; color: var(--white); font: inherit; font-size: 0.88rem; cursor: url("cursor-hover.svg") 5 3, pointer;
+    background: none; color: var(--white); font: inherit; font-size: 0.88rem; cursor: url("cursor-hover.svg") 16 16, pointer;
   }
   .copy img { width: 18px; height: 18px; opacity: 0.9; }
   .copy em { margin-left: auto; font-style: normal; font-size: 0.75rem; color: var(--grey); transition: color 0.2s; }
@@ -445,7 +445,7 @@
   .song { font-weight: 600; font-size: 1.1rem; letter-spacing: -0.01em; }
   .artist { color: #b9c3ce; font-size: 0.85rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* waveform: three copies of the same bars stacked; the top ones are clipped to show progress */
-  .wave { position: relative; margin-top: auto; height: 34px; cursor: url("cursor-hover.svg") 5 3, pointer; touch-action: none; outline: none; }
+  .wave { position: relative; margin-top: auto; height: 34px; cursor: url("cursor-hover.svg") 16 16, pointer; touch-action: none; outline: none; }
   .wave:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; border-radius: 6px; }
   .wv { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
   .wv i { width: 3px; border-radius: 2px; background: currentColor; flex-shrink: 0; transition: height 0.7s cubic-bezier(.22,1,.36,1); }
@@ -468,8 +468,8 @@
     transition: opacity 0.6s ease, transform 0.8s cubic-bezier(.22,1,.36,1);
   }
   .mini.show { opacity: 1; transform: none; pointer-events: auto; }
-  .mini-art { border: 0; padding: 0; background: none; cursor: url("cursor-hover.svg") 5 3, pointer; border-radius: 50%; }
-  .mini-meta { min-width: 0; width: 150px; cursor: url("cursor-hover.svg") 5 3, pointer; }
+  .mini-art { border: 0; padding: 0; background: none; cursor: url("cursor-hover.svg") 16 16, pointer; border-radius: 50%; }
+  .mini-meta { min-width: 0; width: 150px; cursor: url("cursor-hover.svg") 16 16, pointer; }
   .mini-meta b { display: block; font-size: 0.86rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mini-meta span { display: block; font-size: 0.72rem; color: #a3adb9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
   /* level meter that moves with the actual music */
@@ -481,7 +481,7 @@
   @keyframes eqf { from { height: 4px; } to { height: 18px; } }
   .mini:not(.on) .mini-eq i { height: 4px !important; animation: none; }
   /* white play button wrapped in a ring that fills up with the song */
-  .mini-play { position: relative; width: 48px; height: 48px; border: 0; padding: 0; background: none; cursor: url("cursor-hover.svg") 5 3, pointer; display: grid; place-items: center; flex-shrink: 0; }
+  .mini-play { position: relative; width: 48px; height: 48px; border: 0; padding: 0; background: none; cursor: url("cursor-hover.svg") 16 16, pointer; display: grid; place-items: center; flex-shrink: 0; }
   .mini-play .ring { position: absolute; inset: 0; transform: rotate(-90deg); }
   .mini-play .ring circle { fill: none; stroke-width: 2; }
   .mini-play .ring .trk { stroke: rgba(255,255,255,0.14); }
@@ -492,8 +492,8 @@
 
   /* ---------- cursor: one clean arrow (with a soft glow over things you can click) ---------- */
   @media (hover: hover) and (pointer: fine) {
-    html, body { cursor: url("cursor.svg") 5 3, auto; }
-    a, button, [role="slider"], .tile, .pcard, .wave, label, select, #enter, .mini-meta, #nameDust { cursor: url("cursor-hover.svg") 5 3, pointer; }
+    html, body { cursor: url("cursor.svg") 16 16, auto; }
+    a, button, [role="slider"], .tile, .pcard, .wave, label, select, #enter, .mini-meta, #nameDust { cursor: url("cursor-hover.svg") 16 16, pointer; }
     input[type="text"], textarea { cursor: text; }
   }
 
@@ -504,7 +504,7 @@
   .outro-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
   .pill {
     display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 17px;
-    font: inherit; font-size: 0.8rem; color: #d6dde5; text-decoration: none; cursor: url("cursor-hover.svg") 5 3, pointer;
+    font: inherit; font-size: 0.8rem; color: #d6dde5; text-decoration: none; cursor: url("cursor-hover.svg") 16 16, pointer;
     background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
     transition: background 0.2s, border-color 0.2s, color 0.2s;
   }
@@ -515,7 +515,7 @@
   .totop:hover { background: #dfe5ec; color: #0a0d12; }
   .controls { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 8px; }
   .ctl {
-    width: 36px; height: 36px; border-radius: 50%; cursor: url("cursor-hover.svg") 5 3, pointer;
+    width: 36px; height: 36px; border-radius: 50%; cursor: url("cursor-hover.svg") 16 16, pointer;
     display: grid; place-items: center;
     background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #dfe5ec;
     transition: background 0.2s, transform 0.2s;
@@ -540,7 +540,7 @@
     padding: 22px 16px;
     border-radius: 14px;
     border-top: 1px solid rgba(255,255,255,0.07);
-    cursor: url("cursor.svg") 5 3, default;
+    cursor: url("cursor.svg") 16 16, default;
     opacity: 0; transform: translateX(-24px);
     transition: background 0.3s, opacity 0.7s ease, transform 0.8s cubic-bezier(.16,1,.3,1);
   }
@@ -583,7 +583,7 @@
     width: min(340px, 78%);
     padding: 22px 22px 20px;
     border-radius: 18px;
-    text-align: left; font: inherit; color: var(--white); cursor: url("cursor-hover.svg") 5 3, pointer;
+    text-align: left; font: inherit; color: var(--white); cursor: url("cursor-hover.svg") 16 16, pointer;
     /* light frosted glass: brighter than the clear cards around it, so each project pops */
     background: linear-gradient(150deg, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0.07) 55%, rgba(255,255,255,0.04) 100%);
     border: 1px solid rgba(255,255,255,0.22);
@@ -604,7 +604,7 @@
   .pcard.jump { opacity: 0; transition: opacity 0.45s ease; }
   .pcard.jump.land { transition: opacity 0.9s ease 0.5s; }
   .pcard:not(.front):hover { filter: brightness(0.95) blur(0); }
-  .pcard.front { cursor: url("cursor.svg") 5 3, default; }
+  .pcard.front { cursor: url("cursor.svg") 16 16, default; }
   .pcard.front:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 24px 50px rgba(0,0,0,0.45); }
   .pcard .plogo { width: 34px; height: 34px; object-fit: contain; display: block; }
   .pcard h3 { margin-top: 16px; font-size: 1.3rem; font-weight: 600; letter-spacing: -0.02em; }
@@ -1956,12 +1956,14 @@
     .then(r => r.json()).then(j => { if (j.success) render(j.data); })
     .catch(() => {}).finally(connect);
 
-  /* visits */
+  /* visits: each browser counts once. Previews (editor, local copy, automated test
+     browsers) only read the number and never add to it */
   const seen = localStorage.getItem('viewed');
-  fetch(`https://abacus.jasoncameron.dev/${seen ? 'get' : 'hit'}/clicktoenter-profile-k7q2/views`)
+  const testing = DRAFT || navigator.webdriver || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /Headless/i.test(navigator.userAgent);
+  fetch(`https://abacus.jasoncameron.dev/${seen || testing ? 'get' : 'hit'}/clicktoenter-profile-k7q2/views`)
     .then(r => r.json()).then(j => {
       if (typeof j.value !== 'number') return;
-      localStorage.setItem('viewed', '1');
+      if (!testing) localStorage.setItem('viewed', '1');
       $('views').textContent = j.value.toLocaleString();
       $('viewsWrap').hidden = false;
     }).catch(() => {});
