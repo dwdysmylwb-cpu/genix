@@ -582,7 +582,7 @@
   body.mono .uname .i-ok, body.mono .copy.done em, body.mono .pill.done { color: #fff; fill: #fff; border-color: rgba(255,255,255,0.4); }
 
 
-  /* ---------- globe (click the flag): full screen, a dotted earth you can spin and fly into ---------- */
+  /* ---------- globe (click the flag): full screen, just the earth and the temperature ---------- */
   .loc { cursor: url("cursor-hover.svg") 16 16, pointer; }
   .loc:hover #locText { text-decoration: underline; text-decoration-color: rgba(255,255,255,0.35); text-underline-offset: 4px; }
   .earth {
@@ -594,48 +594,14 @@
   .earth.open { opacity: 1; pointer-events: auto; }
   .earth canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
   .earth canvas.grab { cursor: grabbing; }
-  .earth .mono { font-family: ui-monospace, "SF Mono", Consolas, monospace; }
-  /* the white "drag" pill that follows the mouse over the earth */
-  .earth .pill-drag {
-    position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none;
-    padding: 4px 11px; border-radius: 999px; background: #f4f4f5; color: #141416;
-    font: 500 0.72rem ui-monospace, "SF Mono", Consolas, monospace; letter-spacing: 0.04em;
-    opacity: 0; transition: opacity 0.3s; box-shadow: 0 6px 18px rgba(0,0,0,0.4);
-  }
-  .earth .pill-drag.on { opacity: 1; }
-  /* left: the big number */
   .earth .now { position: absolute; left: 7vw; top: 50%; transform: translateY(-50%); z-index: 2; pointer-events: none; }
-  .earth .now small { display: block; font-size: 0.72rem; color: #8e8e93; letter-spacing: 0.04em; }
-  .earth .now .big { font-size: clamp(5rem, 11vw, 9rem); font-weight: 700; letter-spacing: -0.06em; line-height: 0.95; margin-top: 4px; }
+  .earth .now .big { font-size: clamp(5rem, 11vw, 9.5rem); font-weight: 700; letter-spacing: -0.06em; line-height: 0.95; }
   .earth .now .big sup { font-size: 0.4em; font-weight: 500; letter-spacing: 0; vertical-align: 1.05em; margin-left: 2px; color: #b5b5ba; }
-  .earth .now .what { margin-top: 10px; font-size: 0.95rem; color: #d4d4d8; }
-  .earth .now .mono { margin-top: 4px; font-size: 0.72rem; color: #7c7c82; }
-  /* right: the list */
-  .earth .side { position: absolute; right: 7vw; top: 50%; transform: translateY(-50%); z-index: 2; width: 230px; pointer-events: none; }
-  .earth .side small { display: block; font-size: 0.72rem; color: #8e8e93; margin-bottom: 8px; }
-  .earth .side div { display: flex; justify-content: space-between; padding: 5px 0; font-size: 0.82rem; color: #d4d4d8; }
-  .earth .side div span:last-child { font-family: ui-monospace, "SF Mono", Consolas, monospace; color: #ededef; }
-  /* altitude, coordinates and scale, shown while you fly in */
-  .earth .alt { position: absolute; left: 7vw; top: 50%; transform: translateY(-50%); z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.4s; }
-  .earth .alt small { font-size: 0.72rem; color: #8e8e93; }
-  .earth .alt b { display: block; margin-top: 4px; font: 500 1.6rem ui-monospace, "SF Mono", Consolas, monospace; letter-spacing: -0.02em; }
-  .earth.flying .alt { opacity: 1; }
-  .earth.flying .now, .earth.flying .side { opacity: 0; }
-  .earth .now, .earth .side { transition: opacity 0.4s; }
-  .earth .coords { position: absolute; left: 7vw; top: 26px; z-index: 2; font-size: 0.72rem; color: #a4a4a8; pointer-events: none; }
-  .earth .scale { position: absolute; left: 7vw; bottom: 30px; z-index: 2; font-size: 0.68rem; color: #a4a4a8; pointer-events: none; }
-  .earth .scale i { display: block; height: 4px; margin-top: 5px; border: 1px solid #a4a4a8; border-top: 0; }
-  .earth .hints { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 2; text-align: center; font-size: 0.7rem; color: #7c7c82; line-height: 1.9; pointer-events: none; }
+  .earth .now .place { margin-top: 10px; font-size: 0.95rem; color: #9a9aa0; }
   .earth .x { position: absolute; top: 18px; right: 20px; z-index: 4; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #ededef; display: grid; place-items: center; }
   .earth .x:hover { background: rgba(255,255,255,0.12); }
   .earth .x svg { width: 17px; height: 17px; fill: currentColor; }
-  .earth .loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 0.8rem; color: #8e8e93; }
-  @media (max-width: 1000px) {
-    .earth .now { left: 22px; top: 70px; transform: none; }
-    .earth .now .big { font-size: 4.4rem; }
-    .earth .side { display: none; }
-    .earth .alt { left: 22px; top: 80px; transform: none; }
-  }
+  @media (max-width: 1000px) { .earth .now { left: 24px; top: 70px; transform: none; } .earth .now .big { font-size: 4.6rem; } }
 
   /* ---------- cursor: one clean arrow (with a soft glow over things you can click) ---------- */
   @media (hover: hover) and (pointer: fine) {
@@ -1080,23 +1046,11 @@
     </footer>
   </div>
 
-<!-- globe: opens full screen from the flag. A dotted earth you can spin and fly into -->
+<!-- globe: opens full screen from the flag -->
 <div class="earth" id="earth" aria-hidden="true" role="dialog" aria-label="Israel on the globe">
   <canvas id="earthCv"></canvas>
-  <div class="loading" id="earthLoading">loading the earth</div>
-  <span class="pill-drag" id="earthPill">drag</span>
   <button class="x" id="earthX" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button>
-  <div class="coords mono" id="earthCoords"></div>
-  <div class="now">
-    <small>israel now</small>
-    <div class="big" id="earthTemp">&nbsp;</div>
-    <div class="what" id="earthWhat">&nbsp;</div>
-    <div class="mono" id="earthTime"></div>
-  </div>
-  <div class="side" id="earthSide"><small>today in tel aviv</small></div>
-  <div class="alt"><small>altitude</small><b id="earthAlt">0 km</b></div>
-  <div class="scale mono" id="earthScale"></div>
-  <div class="hints">drag the earth to turn it<br>scroll to fly into israel</div>
+  <div class="now"><div class="big" id="earthTemp">&nbsp;</div><div class="place">rishon lezion</div></div>
 </div>
 
 <!-- scroll rail on the right edge (wide screens): progress line, "you are here" dot, a tick per section -->
@@ -1649,26 +1603,17 @@
   placeTicks();
 
   /* ---------- globe: click the flag ----------
-     full screen. The earth is drawn as thousands of dots (land only), Israel's dots are the
-     brightest. Drag to spin, scroll (or pinch) to fly in: the dots give way to country outlines,
-     with the altitude, coordinates and a map scale. The weather on the left is live (Open-Meteo).
-     The map data (Natural Earth through world-atlas) and d3 load only the first time. */
+     full screen: an earth made of little circles (land only) that drift away from the mouse
+     and settle back, Israel the brightest, and the temperature in Rishon LeZion right now.
+     Drag to spin it, scroll to fly in to Israel. The map (Natural Earth through world-atlas),
+     d3 and the weather (Open-Meteo) load only the first time it opens. */
   (function earth() {
     const el = $('earth'), cv = $('earthCv'), g = cv.getContext('2d');
-    const IL = [34.9, 31.5], CITY = { lat: 32.08, lon: 34.78 };
-    const R_EARTH = 6371;
-    let d3, topoLib, land, borders, israel, ilBorder, proj, path, dots = null, ilDots = null, hiRes = null;
-    // a five times more detailed map, loaded the first time you fly in close
-    function loadHiRes() {
-      if (hiRes) return;
-      hiRes = fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json').then(r => r.json()).then(data => {
-        land = topoLib.feature(data, data.objects.land);
-        borders = topoLib.mesh(data, data.objects.countries, (a, b) => a !== b);
-        ilBorder = topoLib.mesh(data, data.objects.countries, (a, b) => a.id === '376' || b.id === '376');
-      }).catch(() => { hiRes = null; });
-    }
+    const IL = [34.9, 31.5], HOME = { lat: 31.964, lon: 34.804 };       // Rishon LeZion
+    let d3, topoLib, land, borders, israel, ilBorder, proj, path, hiRes = null;
+    let pts = null;                       // every dot: lon, lat, brightness, size, israel?, and its push offset
     let rot = [-IL[0], -IL[1] + 6], vel = [0, 0], zoom = 1, zoomTo = 1, dragging = false, raf = 0, isOpen = false, intro = null;
-    let W = 0, H = 0, baseR = 0;
+    let W = 0, H = 0, baseR = 0, mx = -1e4, my = -1e4;
 
     async function load() {
       if (d3) return;
@@ -1686,10 +1631,18 @@
       proj = d3.geoOrthographic().clipAngle(90).precision(0.3);
       path = d3.geoPath(proj, g);
       makeDots();
-      $('earthLoading').remove();
     }
-    // land dots: paint the land onto a flat map once, then scatter points over the sphere and
-    // keep the ones that land on it. Israel gets its own, denser set.
+    // a more detailed map for flying in close
+    function loadHiRes() {
+      if (hiRes) return;
+      hiRes = fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json').then(r => r.json()).then(data => {
+        land = topoLib.feature(data, data.objects.land);
+        borders = topoLib.mesh(data, data.objects.countries, (a, b) => a !== b);
+        ilBorder = topoLib.mesh(data, data.objects.countries, (a, b) => a.id === '376' || b.id === '376');
+      }).catch(() => { hiRes = null; });
+    }
+    // land dots: paint the land on a flat map once, scatter points evenly over the sphere and keep
+    // the ones that fall on land. Israel gets a denser, brighter set.
     function makeDots() {
       const mw = 1440, mh = 720, m = document.createElement('canvas'); m.width = mw; m.height = mh;
       const mg = m.getContext('2d');
@@ -1699,98 +1652,82 @@
       mg.fillStyle = '#f00'; mg.beginPath(); fp(israel); mg.fill();
       const px = mg.getImageData(0, 0, mw, mh).data;
       const at = (lon, lat) => { const x = Math.floor((lon + 180) / 360 * mw) % mw, y = Math.min(mh - 1, Math.floor((90 - lat) / 180 * mh)); return (y * mw + x) * 4; };
-      dots = []; ilDots = [];
-      const N = 26000;
+      const list = [];
+      const N = 14000;
       for (let i = 0; i < N; i++) {
-        // even spread over a sphere (golden spiral) with a little jitter, so it looks grainy, not gridded
         const y = 1 - (i + 0.5) / N * 2, r = Math.sqrt(1 - y * y), th = i * 2.399963;
-        let lat = Math.asin(y) * 180 / Math.PI + (Math.random() - 0.5) * 0.9;
-        let lon = ((Math.atan2(Math.sin(th) * r, Math.cos(th) * r) * 180 / Math.PI) + (Math.random() - 0.5) * 0.9 + 540) % 360 - 180;
+        const lat = Math.asin(y) * 180 / Math.PI + (Math.random() - 0.5) * 0.6;
+        const lon = ((Math.atan2(Math.sin(th) * r, Math.cos(th) * r) * 180 / Math.PI) + (Math.random() - 0.5) * 0.6 + 540) % 360 - 180;
         const k = at(lon, lat);
-        if (px[k + 3] > 100) (px[k] > 200 && px[k + 1] < 80 ? ilDots : dots).push([lon, lat, 0.35 + Math.random() * 0.65]);
+        if (px[k + 3] > 100) { const il = px[k] > 200 && px[k + 1] < 80; list.push([lon, lat, il ? 1 : 0.45 + Math.random() * 0.55, il ? 1.7 : 0.9 + Math.random() * 0.8, il]); }
       }
-      // more points inside Israel so it reads as a bright little shape
       const b = d3.geoBounds(israel);
-      for (let i = 0; i < 900; i++) {
+      for (let i = 0; i < 260; i++) {
         const lon = b[0][0] + Math.random() * (b[1][0] - b[0][0]), lat = b[0][1] + Math.random() * (b[1][1] - b[0][1]);
         const k = at(lon, lat);
-        if (px[k] > 200 && px[k + 1] < 80) ilDots.push([lon, lat, 1]);
+        if (px[k] > 200 && px[k + 1] < 80) list.push([lon, lat, 1, 1.5 + Math.random() * 0.6, true]);
       }
+      pts = list.map(([lon, lat, a, r, il]) => ({ lon: lon * Math.PI / 180, lat: lat * Math.PI / 180, deg: [lon, lat], a, r, il, ox: 0, oy: 0 }));
     }
     function size() {
       const d = Math.min(2, devicePixelRatio || 1);
       W = innerWidth; H = innerHeight;
       cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
-      baseR = W < 1000 ? Math.min(W * 0.42, H * 0.29) : Math.min(W, H) * 0.33;
+      baseR = W < 1000 ? Math.min(W * 0.42, H * 0.3) : Math.min(W, H) * 0.34;
     }
-    const ALT_FAR = R_EARTH * 2.2;   // how high we are at zoom 1
-    const altitude = () => ALT_FAR / Math.pow(zoom, 1.15);
-    const fmtAlt = km => km >= 10 ? Math.round(km).toLocaleString('en-US') + ' km' : Math.round(km * 1000).toLocaleString('en-US') + ' m';
-    const dms = (v, pos, neg) => {
-      const tot = Math.round(Math.abs(v) * 3600), d = Math.floor(tot / 3600), m = Math.floor(tot % 3600 / 60), s = tot % 60;
-      return `${d}°${String(m).padStart(2, '0')}'${String(s).padStart(2, '0')}"${v >= 0 ? pos : neg}`;
-    };
+    const centre = () => [W / 2, W < 1000 ? H * 0.6 : H / 2];
 
     function draw(t) {
-      const cx = W / 2, cy = W < 1000 ? H * 0.6 : H / 2, R = baseR * zoom;
+      const [cx, cy] = centre(), R = baseR * zoom;
       g.clearRect(0, 0, W, H);
       proj.rotate([rot[0], rot[1], 0]).translate([cx, cy]).scale(R);
-      const near = Math.min(1, Math.max(0, (zoom - 2.2) / 2.5));     // 0 far away (dots), 1 close (outlines)
-      // the rim of the planet
+      const near = Math.min(1, Math.max(0, (zoom - 2.2) / 2.5));     // 0: dots, 1: outlines up close
       g.beginPath(); g.arc(cx, cy, R, 0, 7);
-      g.strokeStyle = `rgba(255,255,255,${0.12 + near * 0.1})`; g.lineWidth = 1; g.stroke();
+      g.strokeStyle = `rgba(255,255,255,${0.12 + near * 0.08})`; g.lineWidth = 1; g.stroke();
       if (near > 0) {
-        // close up: graticule, country borders and coastlines as thin lines
         g.globalAlpha = near;
-        g.beginPath(); path(d3.geoGraticule10()); g.strokeStyle = 'rgba(255,255,255,0.06)'; g.lineWidth = 0.6; g.stroke();
         g.beginPath(); path(land); g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 0.9; g.stroke();
-        g.beginPath(); path(borders); g.strokeStyle = 'rgba(255,255,255,0.28)'; g.lineWidth = 0.7; g.stroke();
+        g.beginPath(); path(borders); g.strokeStyle = 'rgba(255,255,255,0.26)'; g.lineWidth = 0.7; g.stroke();
         g.beginPath(); path(ilBorder); g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 1.4; g.stroke();
         g.globalAlpha = 1;
       }
-      // far away: the dotted earth (only the side facing us; dots near the edge are dimmer)
       if (near < 1) {
-        const lam = -rot[0] * Math.PI / 180, phi = -rot[1] * Math.PI / 180;
-        const sp = Math.sin(phi), cp = Math.cos(phi);
-        const fade = 1 - near;
-        const plot = (list, base, sz) => {
-          for (const [lon, lat, a] of list) {
-            const l = lon * Math.PI / 180, f = lat * Math.PI / 180;
-            const cosc = sp * Math.sin(f) + cp * Math.cos(f) * Math.cos(l - lam);
-            if (cosc <= 0) continue;
-            const p = proj([lon, lat]); if (!p) continue;
-            g.globalAlpha = fade * a * base * (0.25 + 0.75 * cosc);
-            g.fillRect(p[0], p[1], sz, sz);
-          }
+        // the dots: little circles, dimmer towards the edge of the planet. Near the mouse they
+        // get pushed away a few pixels and spring back when it moves on
+        const lam = -rot[0] * Math.PI / 180, phi = -rot[1] * Math.PI / 180, sp = Math.sin(phi), cp = Math.cos(phi);
+        const fade = 1 - near, PUSH = 70, P2 = PUSH * PUSH, zr = Math.min(2.2, Math.sqrt(zoom));
+        const buckets = [[], [], [], []], bright = [];
+        for (const d of pts) {
+          const cosc = sp * Math.sin(d.lat) + cp * Math.cos(d.lat) * Math.cos(d.lon - lam);
+          if (cosc <= 0) { d.ox *= 0.8; d.oy *= 0.8; continue; }
+          const q = proj(d.deg); if (!q) continue;
+          let tx = 0, ty = 0;
+          const dx = q[0] - mx, dy = q[1] - my, dd = dx * dx + dy * dy;
+          if (dd < P2) { const dist = Math.sqrt(dd) || 1, f = (1 - dist / PUSH) * 14; tx = dx / dist * f; ty = dy / dist * f; }
+          d.ox += (tx - d.ox) * 0.14; d.oy += (ty - d.oy) * 0.14;
+          const x = q[0] + d.ox, y = q[1] + d.oy, rr = d.r * zr;
+          if (d.il) { bright.push(x, y, rr); continue; }
+          const a = d.a * (0.25 + 0.75 * cosc);
+          buckets[Math.min(3, Math.floor(a * 4))].push(x, y, rr);
+        }
+        const drawSet = (arr, alpha, colour) => {
+          if (!arr.length) return;
+          g.globalAlpha = alpha * fade; g.fillStyle = colour; g.beginPath();
+          for (let i = 0; i < arr.length; i += 3) { g.moveTo(arr[i] + arr[i + 2], arr[i + 1]); g.arc(arr[i], arr[i + 1], arr[i + 2], 0, 6.2832); }
+          g.fill();
         };
-        g.fillStyle = '#e9e9ec'; plot(dots, 0.85, Math.max(1, zoom * 0.9));
-        g.fillStyle = '#ffffff'; plot(ilDots, 1, Math.max(1.4, zoom * 1.1));
+        buckets.forEach((arr, i) => drawSet(arr, 0.22 + i * 0.22, '#e6e6ea'));
+        drawSet(bright, 1, '#ffffff');
         g.globalAlpha = 1;
       }
-      // the marker: a dot with a ring pulsing out from it, plus the name
-      const front = d3.geoDistance([CITY.lon, CITY.lat], [-rot[0], -rot[1]]) < Math.PI / 2;
-      if (front) {
-        const [x, y] = proj([CITY.lon, CITY.lat]);
+      // Rishon LeZion: a dot with a ring pulsing out of it
+      if (d3.geoDistance([HOME.lon, HOME.lat], [-rot[0], -rot[1]]) < Math.PI / 2) {
+        const [x, y] = proj([HOME.lon, HOME.lat]);
         const k = (t / 1800) % 1;
         g.strokeStyle = `rgba(255,255,255,${0.8 * (1 - k)})`; g.lineWidth = 1.2;
         g.beginPath(); g.arc(x, y, 5 + k * 22, 0, 7); g.stroke();
-        g.strokeStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.stroke();
         g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 3.4, 0, 7); g.fill();
-        g.font = '600 13px Geist, system-ui, sans-serif'; g.textBaseline = 'middle';
-        g.fillStyle = '#ffffff'; g.fillText(near > 0.5 ? 'tel aviv' : 'israel', x + 14, y - 1);
       }
-      // readouts while flying in
-      el.classList.toggle('flying', zoom > 1.6);
-      $('earthAlt').textContent = fmtAlt(altitude());
-      $('earthCoords').textContent = `${dms(-rot[1], 'N', 'S')}   ${dms(-rot[0], 'E', 'W')}`;
-      // map scale: how many km the 70px bar covers at the middle of the screen
-      const kmPerPx = (Math.PI * R_EARTH) / (Math.PI * R);
-      const km = kmPerPx * 70;
-      // 1 : N, with N rounded to two figures (a screen has about 3780 pixels per metre)
-      const ratio = kmPerPx * 1000 * 3780, mag = Math.pow(10, Math.floor(Math.log10(ratio)) - 1);
-      $('earthScale').innerHTML = zoom > 1.6
-        ? `1:${(Math.round(ratio / mag) * mag).toLocaleString('en-US')}<i style="width:70px"></i>${km >= 10 ? Math.round(km) : km.toFixed(1)} km`
-        : '';
     }
 
     function frame(t) {
@@ -1816,14 +1753,10 @@
       intro = { t0: performance.now(), from, to }; vel = [0, 0];
     }
 
-    // drag to spin; the white "drag" pill follows the mouse while it's over the earth
     let px = 0, py = 0;
-    const overEarth = (x, y) => Math.hypot(x - W / 2, y - (W < 1000 ? H * 0.6 : H / 2)) < baseR * zoom;
     cv.addEventListener('pointerdown', e => { dragging = true; intro = null; px = e.clientX; py = e.clientY; vel = [0, 0]; cv.setPointerCapture(e.pointerId); cv.classList.add('grab'); });
     cv.addEventListener('pointermove', e => {
-      const pill = $('earthPill');
-      pill.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 14}px)`;
-      pill.classList.toggle('on', !dragging && e.pointerType === 'mouse' && overEarth(e.clientX, e.clientY));
+      mx = e.clientX; my = e.clientY;
       if (!dragging) return;
       const k = 90 / (baseR * zoom);
       const dx = (e.clientX - px) * k, dy = (e.clientY - py) * k;
@@ -1834,51 +1767,32 @@
     });
     const stop = () => { dragging = false; cv.classList.remove('grab'); };
     cv.addEventListener('pointerup', stop); cv.addEventListener('pointercancel', stop);
-    cv.addEventListener('pointerleave', () => $('earthPill').classList.remove('on'));
-    // scroll (or pinch on a trackpad) to fly in and out
+    cv.addEventListener('pointerleave', () => { mx = my = -1e4; });
     cv.addEventListener('wheel', e => {
       e.preventDefault();
       zoomTo = Math.max(1, Math.min(28, zoomTo * Math.exp(-e.deltaY * 0.0016)));
       if (zoomTo > 2.5) loadHiRes();
-      // flying in heads for Israel
       if (e.deltaY < 0 && zoomTo > 1.4 && !dragging) home(false);
     }, { passive: false });
 
     async function weather() {
-      const WX = { 0: 'clear sky', 1: 'mostly clear', 2: 'partly cloudy', 3: 'cloudy', 45: 'fog', 48: 'fog', 51: 'light drizzle', 53: 'drizzle', 55: 'heavy drizzle',
-        61: 'light rain', 63: 'rain', 65: 'heavy rain', 80: 'rain showers', 81: 'rain showers', 82: 'heavy showers', 95: 'thunderstorm', 96: 'thunderstorm', 99: 'thunderstorm' };
       try {
-        const u = `https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}` +
-          `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,cloud_cover` +
-          `&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&forecast_days=1&timezone=Asia%2FJerusalem`;
-        const j = await (await fetch(u)).json(), c = j.current, d = j.daily;
+        const u = `https://api.open-meteo.com/v1/forecast?latitude=${HOME.lat}&longitude=${HOME.lon}&current=temperature_2m&timezone=Asia%2FJerusalem`;
+        const c = (await (await fetch(u)).json()).current;
         $('earthTemp').innerHTML = `${Math.round(c.temperature_2m)}<sup>°c</sup>`;
-        $('earthWhat').textContent = `tel aviv, ${WX[c.weather_code] || 'now'}`;
-        const hm = v => (v || '').slice(11, 16);
-        const rows = [['high', Math.round(d.temperature_2m_max[0]) + '°'], ['low', Math.round(d.temperature_2m_min[0]) + '°'],
-          ['feels like', Math.round(c.apparent_temperature) + '°'], ['wind', Math.round(c.wind_speed_10m) + ' km/h'],
-          ['humidity', Math.round(c.relative_humidity_2m) + '%'], ['clouds', Math.round(c.cloud_cover) + '%'],
-          ['sunrise', hm(d.sunrise[0])], ['sunset', hm(d.sunset[0])]];
-        $('earthSide').innerHTML = '<small>today in tel aviv</small>' + rows.map(([k, v]) => `<div><span>${k}</span><span>${v}</span></div>`).join('');
-      } catch { $('earthWhat').textContent = 'tel aviv'; }
+      } catch {}
     }
-    const tick = () => { $('earthTime').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: TIMEZONE, hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date()) + '  local time'; };
-    let clockT;
 
     async function open() {
       el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); isOpen = true;
       document.body.style.overflow = 'hidden';
-      weather(); tick(); clearInterval(clockT); clockT = setInterval(tick, 1000);
-      size();
-      try { await load(); } catch { $('earthLoading').textContent = 'couldn\'t load the earth'; return; }
-      zoom = 0.7; zoomTo = 1;                 // grows into view while it turns to Israel
+      weather(); size();
+      try { await load(); } catch { return; }
+      zoom = 0.7; zoomTo = 1;
       home(true);
       if (!raf) raf = requestAnimationFrame(frame);
     }
-    function close() {
-      el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); isOpen = false;
-      document.body.style.overflow = ''; clearInterval(clockT);
-    }
+    function close() { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); isOpen = false; document.body.style.overflow = ''; }
     $('loc').addEventListener('click', open);
     $('loc').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     $('earthX').onclick = close;
