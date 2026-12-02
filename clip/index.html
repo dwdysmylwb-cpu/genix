@@ -48,11 +48,13 @@
   .nav.solid { background: rgba(13,14,17,0.78); border-color: var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
   .nav .wrap { display: flex; align-items: center; gap: 28px; height: 68px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; }
-  .brand img { width: 28px; height: 28px; filter: drop-shadow(0 0 12px rgba(61,139,255,0.5)); }
+  .brand img { width: 30px; height: 30px; filter: drop-shadow(0 0 14px rgba(61,139,255,0.55)); transition: transform 0.5s cubic-bezier(.22,1,.36,1); }
+  .brand:hover img { transform: rotate(-8deg) scale(1.06); }
+  .brand .wm span { color: var(--blue-hi); }
   .links { display: flex; gap: 4px; margin-left: 8px; }
   .links a { padding: 8px 12px; border-radius: 10px; font-size: 0.9rem; color: var(--grey); transition: color 0.2s, background 0.2s; }
   .links a:hover { color: var(--white); background: rgba(255,255,255,0.05); }
-  .nav .cta { margin-left: auto; }
+  .links { margin-left: auto; }
 
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border-radius: 12px; padding: 11px 18px; font: inherit; font-weight: 600; font-size: 0.92rem; border: 1px solid transparent; transition: transform 0.25s cubic-bezier(.22,1,.36,1), box-shadow 0.25s, filter 0.2s, background 0.2s; }
   .btn svg { width: 17px; height: 17px; fill: currentColor; }
@@ -193,8 +195,19 @@
   /* ---------- why ---------- */
   .why { display: grid; grid-template-columns: repeat(2, 1fr); gap: 34px 48px; }
   .why .item { display: flex; gap: 16px; }
-  .why .ic { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; display: grid; place-items: center; background: rgba(61,139,255,0.1); border: 1px solid rgba(61,139,255,0.28); }
-  .why .ic svg { width: 21px; height: 21px; fill: var(--blue-hi); }
+  .why .ic {
+    width: 52px; height: 52px; border-radius: 15px; flex-shrink: 0; display: grid; place-items: center;
+    background: linear-gradient(180deg, rgba(61,139,255,0.22), rgba(61,139,255,0.05));
+    border: 1px solid rgba(124,180,255,0.3);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 26px rgba(61,139,255,0.16);
+    transition: transform 0.4s cubic-bezier(.22,1,.36,1), box-shadow 0.4s;
+  }
+  .why .item:hover .ic { transform: translateY(-3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 12px 34px rgba(61,139,255,0.32); }
+  /* line icons: light strokes, the key part in bright blue, a soft blue fill behind */
+  .why .ic svg { width: 26px; height: 26px; fill: none; stroke: #d6e6ff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .why .ic svg .hi { stroke: var(--blue-hi); stroke-width: 1.9; filter: drop-shadow(0 0 4px rgba(124,180,255,0.7)); }
+  .why .ic svg circle.hi { fill: var(--blue-hi); }
+  .why .ic svg .soft { fill: rgba(61,139,255,0.22); stroke: none; }
   .why h3 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
   .why p { margin-top: 5px; font-size: 0.92rem; color: var(--grey); line-height: 1.55; }
 
@@ -208,15 +221,27 @@
   .faq summary:hover svg { fill: var(--white); }
   .faq .ans { padding: 0 2px 22px; color: var(--grey); font-size: 0.95rem; line-height: 1.65; max-width: 720px; }
 
-  /* ---------- bottom ---------- */
-  .final { margin: 20px 0 60px; padding: 46px 30px; border-radius: 24px; text-align: center; background: radial-gradient(600px 220px at 50% 0%, rgba(61,139,255,0.18), transparent 70%), var(--surface); border: 1px solid var(--line); }
-  .final h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); font-weight: 700; letter-spacing: -0.035em; }
-  .final p { margin-top: 8px; color: var(--grey); }
-  .final .btn { margin-top: 22px; }
   footer { border-top: 1px solid var(--line); padding: 26px 0 34px; }
   footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 0.8rem; color: var(--dim); }
   footer a { color: #a8afbb; }
   footer a:hover { color: var(--blue-hi); }
+
+  /* things slide up softly into place as they scroll into view */
+  .rv { opacity: 0; transform: translateY(22px); filter: blur(6px); transition: opacity 0.9s ease, transform 1s cubic-bezier(.22,1,.36,1), filter 0.9s ease; transition-delay: var(--d, 0s); }
+  .rv.in { opacity: 1; transform: none; filter: none; }
+
+  /* ---------- cookie notice ---------- */
+  .cookie {
+    position: fixed; left: 20px; bottom: 20px; z-index: 80; width: min(360px, calc(100vw - 40px));
+    padding: 16px 16px 14px; border-radius: 16px; background: rgba(22,24,29,0.94); border: 1px solid var(--line-hi);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity 0.5s ease, transform 0.6s cubic-bezier(.22,1,.36,1);
+  }
+  .cookie.show { opacity: 1; transform: none; pointer-events: auto; }
+  .cookie b { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; font-weight: 600; }
+  .cookie b svg { width: 18px; height: 18px; fill: none; stroke: var(--blue-hi); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .cookie p { margin-top: 6px; font-size: 0.82rem; color: var(--grey); line-height: 1.5; }
+  .cookie .btn { margin-top: 12px; padding: 8px 16px; font-size: 0.85rem; }
 
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; gap: 36px; padding: 40px 0 60px; }
@@ -229,7 +254,7 @@
     .pill { min-width: calc(50% - 4px); }
     .plan .btn { width: 100%; }
   }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .step, .bar.loading i, .demo .fillbar { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .step, .bar.loading i, .demo .fillbar { animation: none; } .rv { opacity: 1; transform: none; filter: none; transition: none; } }
 </style>
 </head>
 <body>
@@ -238,13 +263,12 @@
 <!-- top menu -->
 <header class="nav" id="nav">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="favicon.svg" alt="">ClipFit</a>
+    <a class="brand" href="#top"><img src="favicon.svg" alt=""><span class="wm">Clip<span>Fit</span></span></a>
     <nav class="links">
       <a href="#tool">Shrink</a>
       <a href="#why">Why ClipFit</a>
       <a href="#faq">Questions</a>
     </nav>
-    <a class="btn blue cta" href="#tool">Shrink a clip</a>
   </div>
 </header>
 
@@ -252,20 +276,19 @@
   <!-- intro -->
   <section class="hero">
     <div>
-      <h1>Every clip, <em>small enough</em> for Discord.</h1>
-      <p>Discord only lets you send files up to 10 MB without Nitro. ClipFit shrinks your game clips to fit, right here in your browser, so you can share the moment instead of fighting the limit.</p>
-      <div class="row">
+      <h1 class="rv">Every clip, <em>small enough</em> for Discord.</h1>
+      <p class="rv" style="--d:.12s">Discord only lets you send files up to 10 MB without Nitro. ClipFit shrinks your game clips to fit, right here in your browser, so you can share the moment instead of fighting the limit.</p>
+      <div class="row rv" style="--d:.22s">
         <a class="btn blue big" href="#tool"><svg viewBox="0 0 24 24"><path d="M11 4h2v9.2l3.6-3.6L18 11l-6 6-6-6 1.4-1.4 3.6 3.6zM5 18h14v2H5z"/></svg>Shrink a clip</a>
-        <a class="btn ghost big" href="#why">How it works</a>
       </div>
-      <div class="facts">
+      <div class="facts rv" style="--d:.32s">
         <div><b id="statClips">0</b>clips shrunk so far</div>
         <div><b>10 MB</b>Discord free limit</div>
         <div><b>0 files</b>sent to any server</div>
       </div>
     </div>
 
-    <div class="demo" aria-hidden="true">
+    <div class="demo rv" style="--d:.2s" aria-hidden="true">
       <div class="clip">
         <span class="thumb"></span>
         <div class="info"><b>clutch-round.mp4</b><span>Your clip, 1080p 60 fps</span></div>
@@ -285,12 +308,12 @@
 
   <!-- the tool -->
   <section class="block" id="tool">
-    <div class="head">
+    <div class="head rv">
       <h2>Shrink your clip</h2>
       <p>Drop a video, keep the part you want, pick the size you need. ClipFit works out the best quality that still fits.</p>
     </div>
 
-    <div class="panel">
+    <div class="panel rv" style="--d:.1s">
       <!-- pick a clip -->
       <div class="step" id="stepDrop">
         <label class="drop" id="drop">
@@ -379,25 +402,25 @@
 
   <!-- why -->
   <section class="block" id="why">
-    <div class="head">
+    <div class="head rv">
       <h2>Why ClipFit</h2>
       <p>Most sites make you upload your clip and wait in a queue. ClipFit does the whole job on your own computer.</p>
     </div>
     <div class="why">
-      <div class="item">
-        <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg></span>
+      <div class="item rv" style="--d:0.00s">
+        <span class="ic"><svg viewBox="0 0 24 24"><path class="soft" d="M12 3.2 19 6v5.3c0 4.4-2.9 8.1-7 9.5-4.1-1.4-7-5.1-7-9.5V6z"/><path d="M12 3.2 19 6v5.3c0 4.4-2.9 8.1-7 9.5-4.1-1.4-7-5.1-7-9.5V6z"/><path class="hi" d="m8.8 12.2 2.2 2.2 4.3-4.4"/></svg></span>
         <div><h3>Your clip stays with you</h3><p>The video is never uploaded anywhere. Everything happens inside this browser tab, so nobody else ever sees it.</p></div>
       </div>
-      <div class="item">
-        <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></span>
+      <div class="item rv" style="--d:0.10s">
+        <span class="ic"><svg viewBox="0 0 24 24"><path class="soft" d="M3.5 15.5a8.5 8.5 0 0 1 17 0z"/><path d="M3.5 15.5a8.5 8.5 0 0 1 17 0"/><path d="M6.2 9.3 7.4 10.4M12 6.9v1.6M17.8 9.3l-1.2 1.1"/><path class="hi" d="m12 15.5 4.2-4.6"/><circle class="hi" cx="12" cy="15.5" r="1.4"/><path d="M3.5 19h17"/></svg></span>
         <div><h3>Lands right under the limit</h3><p>It works out the bitrate from your clip length and the size you picked, and if it still comes out too big it squeezes again on its own.</p></div>
       </div>
-      <div class="item">
-        <span class="ic"><svg viewBox="0 0 24 24"><path d="M9.6 7.6A3 3 0 1 0 8 9.9l2.3 2.1-2.3 2.1a3 3 0 1 0 1.6 2.3L12 14.2l6.6 6 1.4-1.4L13.4 12.8l6.6-6L18.6 5.4 12 11.4zM6 9a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg></span>
+      <div class="item rv" style="--d:0.20s">
+        <span class="ic"><svg viewBox="0 0 24 24"><rect class="soft" x="3" y="6" width="18" height="12" rx="2.5"/><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 6v12M17 6v12"/><path class="hi" d="M10 9.8v4.4l3.6-2.2z"/><path class="hi" d="M7 3.5v2.5M17 3.5v2.5M7 18v2.5M17 18v2.5"/></svg></span>
         <div><h3>Trim built in</h3><p>Cut the clip down to the part that matters. A shorter clip keeps a lot more quality in the same size.</p></div>
       </div>
-      <div class="item">
-        <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg></span>
+      <div class="item rv" style="--d:0.30s">
+        <span class="ic"><svg viewBox="0 0 24 24"><rect class="soft" x="4" y="10.5" width="16" height="9.5" rx="2"/><rect x="4" y="10.5" width="16" height="9.5" rx="2"/><rect x="3" y="7.5" width="18" height="3" rx="1.2"/><path d="M12 7.5V20"/><path class="hi" d="M12 7.5c-1.2-2.8-4.6-3.6-4.6-1.6 0 1.3 2.2 1.6 4.6 1.6zM12 7.5c1.2-2.8 4.6-3.6 4.6-1.6 0 1.3-2.2 1.6-4.6 1.6z"/></svg></span>
         <div><h3>Free, no account</h3><p>No sign up, no watermark, no limits on how many clips you shrink.</p></div>
       </div>
     </div>
@@ -405,28 +428,30 @@
 
   <!-- questions -->
   <section class="block" id="faq">
-    <div class="head"><h2>Questions</h2></div>
+    <div class="head rv"><h2>Questions</h2></div>
     <div class="faq">
-      <details><summary>What is Discord's upload limit?<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></summary>
+      <details class="rv"><summary>What is Discord's upload limit?<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></summary>
         <div class="ans">Without Nitro you can send files up to 10 MB. Nitro Basic raises it to 50 MB and Nitro to 500 MB. Pick the one that matches your account.</div></details>
-      <details><summary>Is my video uploaded anywhere?<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></summary>
+      <details class="rv"><summary>Is my video uploaded anywhere?<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></summary>
         <div class="ans">No. The video engine is downloaded to your browser once, and your clip is processed right on your computer. Nothing is sent to a server.</div></details>
-      <details><summary>Will my clip look worse?<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></summary>
+      <details class="rv"><summary>Will my clip look worse?<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></summary>
         <div class="ans">A smaller file always means some quality goes, but ClipFit spends the size where it counts. For long clips it lowers the resolution and frame rate a little instead of turning the picture into blocks. Trimming the clip shorter is the best way to keep it sharp.</div></details>
-      <details><summary>How long does it take?<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></summary>
+      <details class="rv"><summary>How long does it take?<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></summary>
         <div class="ans">The first time, the video engine (about 30 MB) has to load. After that, a 30 second clip usually takes one or two minutes, depending on your computer. Keep the tab open while it works.</div></details>
-      <details><summary>Which files work?<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></summary>
+      <details class="rv"><summary>Which files work?<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></summary>
         <div class="ans">Clips from NVIDIA, AMD, OBS, Xbox Game Bar and phones, in MP4, MOV, WEBM or MKV. The result is always an MP4, which plays right inside Discord.</div></details>
-      <details><summary>Does it work on my phone?<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></summary>
+      <details class="rv"><summary>Does it work on my phone?<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></summary>
         <div class="ans">It does, but phones are slower and have less memory, so short clips work best. On a computer it is much faster.</div></details>
     </div>
   </section>
 
-  <section class="final">
-    <h2>Got a clip that's too big?</h2>
-    <p>Shrink it in a minute, then drop it in the chat.</p>
-    <a class="btn blue big" href="#tool">Shrink a clip</a>
-  </section>
+</div>
+
+<!-- cookie notice: honest, there's nothing to accept -->
+<div class="cookie" id="cookie" role="dialog" aria-label="Cookies">
+  <b><svg viewBox="0 0 24 24"><path d="M20.5 12.6A8.5 8.5 0 1 1 11.4 3.5a3 3 0 0 0 3.6 3.6 3 3 0 0 0 3.4 3.4 3 3 0 0 0 2.1 2.1z"/><path d="M8.5 9.5h.01M9.5 15h.01M14.5 14.5h.01"/></svg>No cookies here</b>
+  <p>ClipFit doesn't use cookies or any tracking. The only thing it counts is how many clips get shrunk, without knowing who you are.</p>
+  <button class="btn blue" id="cookieOk" type="button">Got it</button>
 </div>
 
 <footer>
@@ -447,6 +472,16 @@
     s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m * 60;
     return m + ':' + (dec ? r.toFixed(1).padStart(4, '0') : String(Math.floor(r)).padStart(2, '0'));
   };
+
+  /* scroll-in animation */
+  const rvIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rvIO.unobserve(e.target); } }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.rv').forEach(el => rvIO.observe(el));
+
+  /* cookie notice: shows once, a moment after the page opens */
+  try {
+    if (!localStorage.getItem('clipfitCookies')) setTimeout(() => $('cookie').classList.add('show'), 1400);
+  } catch {}
+  $('cookieOk').onclick = () => { $('cookie').classList.remove('show'); try { localStorage.setItem('clipfitCookies', '1'); } catch {} };
 
   /* top menu gets a background once you scroll */
   const syncNav = () => $('nav').classList.toggle('solid', scrollY > 10);
