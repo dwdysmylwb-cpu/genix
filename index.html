@@ -190,6 +190,23 @@
     opacity: 0; transition: opacity 0.5s ease;
   }
   .card:hover::after { opacity: 1; }
+
+  /* ---------- christmas: snow piled on the cards + a string of lights ---------- */
+  .snowcap {
+    position: absolute; left: 0; right: 0; top: -10px; height: 34px;
+    pointer-events: none; z-index: 4;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.22));
+  }
+  .snowcap svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  /* cards that clip their content still let the snow sit on top of them */
+  body.xmas .player, body.xmas .work { overflow: clip; overflow-clip-margin: 16px; }
+  .wrap { position: relative; }
+  .lights { position: absolute; left: 0; right: 0; top: 8px; height: 70px; pointer-events: none; }
+  .lights svg { width: 100%; height: 100%; overflow: visible; }
+  .lights .wire { fill: none; stroke: rgba(20,26,20,0.85); stroke-width: 1.4; }
+  .lights .bulb { animation: twinkle var(--t, 3s) ease-in-out var(--d, 0s) infinite; }
+  @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .lights .bulb { animation: none; } }
   #sparks { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 150; pointer-events: none; }
   .span-2 { grid-column: span 2; }
   .span-3 { grid-column: span 3; }
@@ -355,7 +372,7 @@
     opacity: 0.35; transition: opacity 1.2s ease;
   }
   .player.on .p-ambient { opacity: 0.55; }
-  .player > :not(.p-ambient) { position: relative; z-index: 1; }
+  .player > :not(.p-ambient):not(.snowcap) { position: relative; z-index: 1; }
   .track { display: flex; align-items: center; gap: 14px; }
   /* cover + a vinyl that slides out from behind it and spins while playing */
   .art { position: relative; width: 70px; height: 70px; flex-shrink: 0; transition: margin-right 0.9s cubic-bezier(.22,1,.36,1); }
@@ -1302,6 +1319,92 @@
     const fromLeft = (r.left + r.width / 2) < innerWidth / 2;
     c.style.setProperty('--from', (fromLeft ? -50 : 50) + 'px');
   });
+
+  /* ---------- christmas ----------
+     A soft pile of snow on top of every card (with a few drips hanging over the edge),
+     and a string of twinkling lights across the top of the page. */
+  if (FX.christmas !== false) {
+    document.body.classList.add('xmas');
+    const SVGNS = 'http://www.w3.org/2000/svg';
+    // smooth curve through points (Catmull-Rom turned into cubic beziers)
+    const smooth = pts => pts.slice(1).map((p, i) => {
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = p, p3 = pts[Math.min(pts.length - 1, i + 2)];
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      return `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+    }).join('');
+    let capId = 0;
+    function drawCap(card) {
+      const w = card.offsetWidth;
+      if (!w) return;
+      let cap = card.querySelector(':scope > .snowcap');
+      if (!cap) { cap = document.createElement('div'); cap.className = 'snowcap'; card.prepend(cap); cap.seed = Math.random() * 1000; }
+      if (cap.w === w) return;
+      cap.w = w;
+      const E = 10;                         // the card's top edge, in cap coordinates
+      const R = 22;                         // card corner radius
+      const s = cap.seed, rnd = k => { const v = Math.sin(s * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+      const thick = x => {                  // pile height: thicker in the middle, uneven
+        const t = x / w, env = Math.sin(Math.PI * t) ** 0.6;
+        const bumps = 0.55 + 0.25 * Math.sin(x / 37 + s) + 0.2 * Math.sin(x / 13 + s * 2);
+        return env * (5 + 7 * bumps);
+      };
+      // top contour, left to right; the ends wrap down over the rounded corners
+      const top = [[3, E + R * 0.42], [R * 0.32, E + 2]];
+      for (let x = R * 0.7; x < w - R * 0.7; x += 18) top.push([x, E - thick(x)]);
+      top.push([w - R * 0.32, E + 2], [w - 3, E + R * 0.42]);
+      // underside, right to left, hugging the edge with some drips hanging down
+      const under = [[w - R * 0.32, E + 4]];
+      let x = w - R - rnd(1) * 30, k = 2;
+      while (x > R + 10) {
+        const drip = rnd(k++) < 0.45, dw = 5 + rnd(k++) * 7, dl = 3 + rnd(k++) * 9;
+        under.push([x + dw, E + 3]);
+        if (drip) under.push([x + dw * 0.5, E + 3 + dl], [x, E + 3]);
+        x -= 26 + rnd(k++) * 60;
+      }
+      under.push([R * 0.32, E + 4]);
+      const id = 'sc' + (capId++);
+      cap.innerHTML = `<svg viewBox="0 0 ${w} 34" preserveAspectRatio="none">
+        <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#f3f7fc"/><stop offset="1" stop-color="#d6e2ef"/>
+        </linearGradient></defs>
+        <path fill="url(#${id})" d="M${top[0][0]} ${top[0][1]}${smooth(top)}L${under[0][0]} ${under[0][1]}${smooth(under)}Z"/>
+        <path fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="1" d="M${top[1][0]} ${top[1][1] - 0.5}${smooth(top.slice(1, -1).map(p => [p[0], p[1] + 0.6]))}"/>
+      </svg>`;
+    }
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(drawCap);
+    const ro = new ResizeObserver(es => es.forEach(e => drawCap(e.target)));
+    cards.forEach(c => ro.observe(c));
+
+    // string of lights hanging in loose loops across the top of the page
+    const lights = document.createElement('div');
+    lights.className = 'lights'; lights.setAttribute('aria-hidden', 'true');
+    $('wrap').prepend(lights);
+    const COLORS = ['#ff5a5a', '#ffd36a', '#5fd38a', '#7ab8ff'];
+    function drawLights() {
+      const w = lights.offsetWidth;
+      const loops = Math.max(2, Math.round(w / 190)), lw = w / loops;
+      let wire = 'M0 6', bulbs = '', n = 0;
+      for (let i = 0; i < loops; i++) {
+        const x0 = i * lw, sag = 22 + (i % 2) * 6;
+        wire += ` Q${x0 + lw / 2} ${6 + sag * 2} ${x0 + lw} 6`;
+        for (let j = 1; j <= 4; j++) {
+          const t = j / 5, bx = x0 + lw * t, by = 6 + 2 * sag * 2 * t * (1 - t) / 1;   // point on the curve
+          const c = COLORS[n % COLORS.length], tilt = (t - 0.5) * 40;
+          bulbs += `<g transform="translate(${bx.toFixed(1)} ${by.toFixed(1)}) rotate(${tilt.toFixed(0)})">
+            <rect x="-2" y="0" width="4" height="4" rx="1" fill="#2a2f2a"/>
+            <ellipse class="bulb" cx="0" cy="9" rx="3.4" ry="5.2" fill="${c}"
+              style="--t:${(2.2 + (n * 0.37) % 1.8).toFixed(2)}s;--d:${(-(n * 0.71) % 3).toFixed(2)}s;filter:drop-shadow(0 0 5px ${c})"/>
+          </g>`;
+          n++;
+        }
+      }
+      lights.innerHTML = `<svg viewBox="0 0 ${w} 70" preserveAspectRatio="none"><path class="wire" d="${wire}"/>${bulbs}</svg>`;
+    }
+    drawLights();
+    new ResizeObserver(drawLights).observe(lights);
+  }
 
   /* copy Discord username */
   $('copyUser').onclick = async () => {
