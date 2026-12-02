@@ -490,6 +490,35 @@
   .mini-play:hover span { transform: scale(1.06); }
   .mini-play svg.ic { width: 15px; height: 15px; fill: currentColor; }
 
+  /* ---------- black & white theme (effects.mono). Everything below only applies with
+     body.mono, so switching it off brings the old colours straight back ---------- */
+  body.mono { --bg: #070707; }
+  body.mono .bg { background: #050505; }
+  body.mono .bg img { filter: blur(1px) grayscale(1) brightness(0.62) contrast(1.12); }
+  body.mono .bg::after { background: radial-gradient(ellipse at 50% 30%, rgba(0,0,0,0.15), rgba(0,0,0,0.55) 85%); }
+  /* every picture and logo goes greyscale; tool logos get their colour back on hover */
+  body.mono .wrap img, body.mono .mini img, body.mono .pk img { filter: grayscale(1) contrast(1.05); }
+  body.mono .tile img { filter: grayscale(1) brightness(1.15); transition: filter 0.4s ease, transform 0.35s; }
+  body.mono .tile:hover img { filter: grayscale(0) drop-shadow(0 6px 14px rgba(255,255,255,0.18)); }
+  body.mono .pfp img.a { filter: grayscale(1) contrast(1.08); }
+  body.mono .p-ambient { filter: blur(38px) grayscale(1) brightness(0.45); }
+  body.mono .devbadge svg { filter: grayscale(1) brightness(1.5); }
+  /* the language bar in three tones instead of brand colours */
+  body.mono .langbar i:nth-child(1) { background: #f2f2f2 !important; }
+  body.mono .langbar i:nth-child(2) { background: #8d8d92 !important; }
+  body.mono .langbar i:nth-child(3) { background: #4a4a4f !important; }
+  body.mono .langbar i:nth-child(n+4) { background: #2e2e32 !important; }
+  /* neutral greys for text that had a cool blue tint */
+  body.mono .np, body.mono .artist, body.mono .ptime, body.mono .outro-line, body.mono .contact p,
+  body.mono .live, body.mono .lang b, body.mono .pcard p, body.mono .proj p, body.mono .vol .pct,
+  body.mono .vpanel button, body.mono .now-row .sub, body.mono .mini-meta span, body.mono .role { color: #a4a4a8; }
+  body.mono footer .credit { color: #6c6c70; }
+  body.mono .pill { color: #d8d8da; }
+  /* the ring cut around the status dot matches the dark card */
+  body.mono .pstat { border-color: #121214; }
+  body.mono .pstat::after { background: #121214; }
+  body.mono .uname .i-ok, body.mono .copy.done em, body.mono .pill.done { color: #fff; fill: #fff; border-color: rgba(255,255,255,0.4); }
+
   /* ---------- cursor: one clean arrow (with a soft glow over things you can click) ---------- */
   @media (hover: hover) and (pointer: fine) {
     html, body { cursor: url("cursor.svg") 16 16, auto; }
@@ -954,6 +983,11 @@
   /* ================================================= */
 
   const $ = id => document.getElementById(id);
+  // black & white theme
+  if (FX.mono) {
+    document.body.classList.add('mono');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0a0a0a');
+  }
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   // **bold** in config text becomes <b>bold</b>
   const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -1956,17 +1990,38 @@
     .then(r => r.json()).then(j => { if (j.success) render(j.data); })
     .catch(() => {}).finally(connect);
 
-  /* visits: each browser counts once. Previews (editor, local copy, automated test
-     browsers) only read the number and never add to it */
-  const seen = localStorage.getItem('viewed');
-  const testing = DRAFT || navigator.webdriver || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /Headless/i.test(navigator.userAgent);
-  fetch(`https://abacus.jasoncameron.dev/${seen || testing ? 'get' : 'hit'}/clicktoenter-profile-k7q2/views`)
-    .then(r => r.json()).then(j => {
-      if (typeof j.value !== 'number') return;
-      if (!testing) localStorage.setItem('viewed', '1');
-      $('views').textContent = j.value.toLocaleString();
-      $('viewsWrap').hidden = false;
-    }).catch(() => {});
+  /* ---------- visitors: one count per person ----------
+     - only counted after a real click on "Click to enter", so bots and link previews never count
+     - a permanent mark is kept in two places (localStorage and a cookie); if either survives,
+       the person is not counted again, however many times they come back
+     - the editor preview, a local copy and automated test browsers only read the number */
+  const COUNTER = 'https://abacus.jasoncameron.dev/%s/genix-site/people';
+  const MARK = 'genixVisitor';
+  const testing = DRAFT || navigator.webdriver || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /Headless|bot|crawl|spider|preview/i.test(navigator.userAgent);
+  const readMark = () => {
+    let ls = null; try { ls = localStorage.getItem(MARK); } catch {}
+    const ck = (document.cookie.match(new RegExp('(?:^|; )' + MARK + '=([^;]+)')) || [])[1] || null;
+    return ls || ck;
+  };
+  const writeMark = id => {
+    try { localStorage.setItem(MARK, id); } catch {}
+    document.cookie = `${MARK}=${id}; max-age=${60 * 60 * 24 * 400}; path=/; SameSite=Lax; Secure`;
+  };
+  const showCount = v => { if (typeof v !== 'number') return; $('views').textContent = v.toLocaleString(); $('viewsWrap').hidden = false; };
+  const counter = action => fetch(COUNTER.replace('%s', action)).then(r => r.ok ? r.json() : null).then(j => j && showCount(j.value)).catch(() => {});
+  // everyone sees the current number straight away
+  counter('get');
+  // a returning person gets their mark restored in both places
+  const mark = readMark();
+  if (mark) writeMark(mark);
+  // a new person is counted once, when they actually click in
+  if (!mark && !testing) {
+    $('enter')?.addEventListener('click', e => {
+      if (!e.isTrusted) return;                       // a script clicking for itself doesn't count
+      writeMark(Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+      counter('hit');
+    }, { once: true });
+  }
 </script>
 </body>
 </html>

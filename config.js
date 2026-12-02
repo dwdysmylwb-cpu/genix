@@ -39,7 +39,8 @@ window.GENIX_CONFIG = {
     "snow": true,
     "sparkles": true,
     "topLogos": true,
-    "christmas": false
+    "christmas": false,
+    "mono": true
   },
   "code": {
     "since": 2025,

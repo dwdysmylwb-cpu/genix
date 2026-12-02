@@ -296,6 +296,8 @@
           <span class="switch"><input type="checkbox" data-k="effects.topLogos"><i></i></span></label>
         <label class="toggle"><div><b>Christmas</b><small>Snow piled on the cards and a string of lights</small></div>
           <span class="switch"><input type="checkbox" data-k="effects.christmas"><i></i></span></label>
+        <label class="toggle"><div><b>Black &amp; white</b><small>Black, white and dark grey look. Off brings the colours back</small></div>
+          <span class="switch"><input type="checkbox" data-k="effects.mono"><i></i></span></label>
       </div>
     </section>
   </div>
@@ -349,7 +351,7 @@
     c.typing = Object.assign({ enabled: false, texts: [], typeSpeed: 120, deleteSpeed: 70, pause: 1800, cursor: true }, c.typing);
     c.contact = Object.assign({ title: '', text: '', button: '' }, c.contact);
     c.music = Object.assign({ title: '', artist: '', file: 'music.mp3', cover: 'cover.png', volume: 40, credit: '' }, c.music);
-    c.effects = Object.assign({ snow: true, sparkles: true, topLogos: true, christmas: true }, c.effects);
+    c.effects = Object.assign({ snow: true, sparkles: true, topLogos: true, christmas: false, mono: false }, c.effects);
     c.code = Object.assign({ since: new Date().getFullYear(), favorite: '', focus: '', split: {} }, c.code);
     c.about = c.about || []; c.stack = c.stack || []; c.projects = c.projects || [];
     c.enterText = c.enterText ?? 'Click to enter';
