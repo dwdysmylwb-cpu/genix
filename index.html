@@ -79,7 +79,7 @@
     --hole: -160px;            /* below zero = no hole at all until you click */
     position: fixed; inset: 0; z-index: 100;
     display: flex; align-items: center; justify-content: center;
-    cursor: pointer; overflow: hidden;
+    cursor: url("cursor-hover.svg") 5 3, pointer; overflow: hidden;
     background: rgba(6,12,18,0.32);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -147,7 +147,7 @@
   }
   body.entered .vol { opacity: 1; transform: none; }
   .vol button {
-    width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer; flex-shrink: 0;
+    width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: url("cursor-hover.svg") 5 3, pointer; flex-shrink: 0;
     display: grid; place-items: center; background: none; color: var(--white);
     transition: background 0.2s;
   }
@@ -165,7 +165,7 @@
   .vpanel button { width: 30px; height: 30px; color: #c6d0dc; }
   .vpanel button svg { width: 14px; height: 14px; }
   .vtrack {
-    position: relative; width: 110px; height: 6px; border-radius: 6px; cursor: pointer; flex-shrink: 0;
+    position: relative; width: 110px; height: 6px; border-radius: 6px; cursor: url("cursor-hover.svg") 5 3, pointer; flex-shrink: 0;
     background: rgba(255,255,255,0.12);
     box-shadow: inset 0 1px 3px rgba(0,0,0,0.4);
     touch-action: none;
@@ -264,7 +264,7 @@
   .uname {
     display: inline-flex; align-items: center; gap: 6px;
     border: 0; background: none; padding: 0;
-    font: inherit; font-size: 0.85rem; color: var(--grey); cursor: pointer;
+    font: inherit; font-size: 0.85rem; color: var(--grey); cursor: url("cursor-hover.svg") 5 3, pointer;
     transition: color 0.2s;
   }
   .uname:hover { color: var(--white); }
@@ -328,7 +328,7 @@
     margin-top: 8px;
     display: flex; align-items: center; gap: 10px; width: 100%;
     padding: 10px 2px 0; border: 0; border-top: 1px solid rgba(255,255,255,0.1);
-    background: none; color: var(--white); font: inherit; font-size: 0.88rem; cursor: pointer;
+    background: none; color: var(--white); font: inherit; font-size: 0.88rem; cursor: url("cursor-hover.svg") 5 3, pointer;
   }
   .copy img { width: 18px; height: 18px; opacity: 0.9; }
   .copy em { margin-left: auto; font-style: normal; font-size: 0.75rem; color: var(--grey); transition: color 0.2s; }
@@ -401,11 +401,12 @@
   /* the song cover, blown up and blurred, tints the card from behind */
   .p-ambient {
     position: absolute; inset: -40%; z-index: 0; pointer-events: none;
-    background: var(--cover-url, url(cover.png)) center / cover;
-    filter: blur(38px) saturate(1.5);
-    opacity: 0.35; transition: opacity 1.2s ease;
+    background: var(--cover-url, url(song-cover.jpg)) center / cover;
+    /* darkened so a light cover only tints the glass instead of washing it out */
+    filter: blur(38px) saturate(1.4) brightness(0.45);
+    opacity: 0.3; transition: opacity 1.2s ease;
   }
-  .player.on .p-ambient { opacity: 0.55; }
+  .player.on .p-ambient { opacity: 0.45; }
   .player > :not(.p-ambient):not(.snowcap) { position: relative; z-index: 1; }
   .track { display: flex; align-items: center; gap: 14px; }
   /* round cover, like a record. .discw stays still (shadow + a light sheen that doesn't turn),
@@ -444,7 +445,7 @@
   .song { font-weight: 600; font-size: 1.1rem; letter-spacing: -0.01em; }
   .artist { color: #b9c3ce; font-size: 0.85rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* waveform: three copies of the same bars stacked; the top ones are clipped to show progress */
-  .wave { position: relative; margin-top: auto; height: 34px; cursor: pointer; touch-action: none; outline: none; }
+  .wave { position: relative; margin-top: auto; height: 34px; cursor: url("cursor-hover.svg") 5 3, pointer; touch-action: none; outline: none; }
   .wave:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; border-radius: 6px; }
   .wv { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
   .wv i { width: 3px; border-radius: 2px; background: currentColor; flex-shrink: 0; transition: height 0.7s cubic-bezier(.22,1,.36,1); }
@@ -467,8 +468,8 @@
     transition: opacity 0.6s ease, transform 0.8s cubic-bezier(.22,1,.36,1);
   }
   .mini.show { opacity: 1; transform: none; pointer-events: auto; }
-  .mini-art { border: 0; padding: 0; background: none; cursor: pointer; border-radius: 50%; }
-  .mini-meta { min-width: 0; width: 150px; cursor: pointer; }
+  .mini-art { border: 0; padding: 0; background: none; cursor: url("cursor-hover.svg") 5 3, pointer; border-radius: 50%; }
+  .mini-meta { min-width: 0; width: 150px; cursor: url("cursor-hover.svg") 5 3, pointer; }
   .mini-meta b { display: block; font-size: 0.86rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mini-meta span { display: block; font-size: 0.72rem; color: #a3adb9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
   /* level meter that moves with the actual music */
@@ -480,7 +481,7 @@
   @keyframes eqf { from { height: 4px; } to { height: 18px; } }
   .mini:not(.on) .mini-eq i { height: 4px !important; animation: none; }
   /* white play button wrapped in a ring that fills up with the song */
-  .mini-play { position: relative; width: 48px; height: 48px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+  .mini-play { position: relative; width: 48px; height: 48px; border: 0; padding: 0; background: none; cursor: url("cursor-hover.svg") 5 3, pointer; display: grid; place-items: center; flex-shrink: 0; }
   .mini-play .ring { position: absolute; inset: 0; transform: rotate(-90deg); }
   .mini-play .ring circle { fill: none; stroke-width: 2; }
   .mini-play .ring .trk { stroke: rgba(255,255,255,0.14); }
@@ -489,6 +490,13 @@
   .mini-play:hover span { transform: scale(1.06); }
   .mini-play svg.ic { width: 15px; height: 15px; fill: currentColor; }
 
+  /* ---------- cursor: one clean arrow (with a soft glow over things you can click) ---------- */
+  @media (hover: hover) and (pointer: fine) {
+    html, body { cursor: url("cursor.svg") 5 3, auto; }
+    a, button, [role="slider"], .tile, .pcard, .wave, label, select, #enter, .mini-meta, #nameDust { cursor: url("cursor-hover.svg") 5 3, pointer; }
+    input[type="text"], textarea { cursor: text; }
+  }
+
   /* ---------- outro: the name drawn in dust, scatters around the mouse ---------- */
   .outro { position: relative; margin-top: 80px; text-align: center; }
   #nameDust { display: block; width: 100%; touch-action: pan-y; }
@@ -496,7 +504,7 @@
   .outro-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
   .pill {
     display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 17px;
-    font: inherit; font-size: 0.8rem; color: #d6dde5; text-decoration: none; cursor: pointer;
+    font: inherit; font-size: 0.8rem; color: #d6dde5; text-decoration: none; cursor: url("cursor-hover.svg") 5 3, pointer;
     background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
     transition: background 0.2s, border-color 0.2s, color 0.2s;
   }
@@ -507,7 +515,7 @@
   .totop:hover { background: #dfe5ec; color: #0a0d12; }
   .controls { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 8px; }
   .ctl {
-    width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+    width: 36px; height: 36px; border-radius: 50%; cursor: url("cursor-hover.svg") 5 3, pointer;
     display: grid; place-items: center;
     background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #dfe5ec;
     transition: background 0.2s, transform 0.2s;
@@ -532,7 +540,7 @@
     padding: 22px 16px;
     border-radius: 14px;
     border-top: 1px solid rgba(255,255,255,0.07);
-    cursor: default;
+    cursor: url("cursor.svg") 5 3, default;
     opacity: 0; transform: translateX(-24px);
     transition: background 0.3s, opacity 0.7s ease, transform 0.8s cubic-bezier(.16,1,.3,1);
   }
@@ -575,7 +583,7 @@
     width: min(340px, 78%);
     padding: 22px 22px 20px;
     border-radius: 18px;
-    text-align: left; font: inherit; color: var(--white); cursor: pointer;
+    text-align: left; font: inherit; color: var(--white); cursor: url("cursor-hover.svg") 5 3, pointer;
     /* light frosted glass: brighter than the clear cards around it, so each project pops */
     background: linear-gradient(150deg, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0.07) 55%, rgba(255,255,255,0.04) 100%);
     border: 1px solid rgba(255,255,255,0.22);
@@ -596,7 +604,7 @@
   .pcard.jump { opacity: 0; transition: opacity 0.45s ease; }
   .pcard.jump.land { transition: opacity 0.9s ease 0.5s; }
   .pcard:not(.front):hover { filter: brightness(0.95) blur(0); }
-  .pcard.front { cursor: default; }
+  .pcard.front { cursor: url("cursor.svg") 5 3, default; }
   .pcard.front:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 24px 50px rgba(0,0,0,0.45); }
   .pcard .plogo { width: 34px; height: 34px; object-fit: contain; display: block; }
   .pcard h3 { margin-top: 16px; font-size: 1.3rem; font-weight: 600; letter-spacing: -0.02em; }
@@ -838,11 +846,11 @@
         <div class="p-ambient" aria-hidden="true"></div>
         <div class="track">
           <!-- the cover as a round record: spins while the song plays, slows to a stop on pause -->
-          <span class="discw big"><span class="disc"><img id="coverImg" src="cover.png" alt="Song cover"><i></i></span></span>
+          <span class="discw big"><span class="disc"><img id="coverImg" src="song-cover.jpg" alt="Song cover"><i></i></span></span>
           <div class="meta">
             <div class="np"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span id="npText">Paused</span></div>
-            <div class="song" id="songTitle">iPhone Kupi</div>
-            <div class="artist" id="songArtist">Russian song</div>
+            <div class="song" id="songTitle">Базовый минимум</div>
+            <div class="artist" id="songArtist">SABI, MIA BOYKA</div>
           </div>
         </div>
         <!-- waveform of the actual song; the played part lights up, click or drag to seek -->
@@ -907,7 +915,7 @@
 
     <footer>
       <span>© <span id="year"></span> <span id="footName">Genix</span></span>
-      <span class="credit" id="credit">Music: "iPhone Kupi". All rights belong to the artists.</span>
+      <span class="credit" id="credit">Music: "Базовый минимум" by SABI &amp; MIA BOYKA. All rights belong to the artists.</span>
       <span class="views" id="viewsWrap" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6.5 5 2.7 9.4 1.5 12c1.2 2.6 5 7 10.5 7s9.3-4.4 10.5-7C21.3 9.4 17.5 5 12 5zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>
         <span id="views"></span>
@@ -918,9 +926,9 @@
 <!-- mini player, docked at the bottom right while the player card is off screen -->
 <div class="mini" id="mini" role="region" aria-label="Music">
   <button class="mini-art" id="miniArt" type="button" aria-label="Go to the player">
-    <span class="discw"><span class="disc"><img id="miniCover" src="cover.png" alt=""><i></i></span></span>
+    <span class="discw"><span class="disc"><img id="miniCover" src="song-cover.jpg" alt=""><i></i></span></span>
   </button>
-  <div class="mini-meta" id="miniMeta"><b id="miniTitle">iPhone Kupi</b><span id="miniArtist">Russian song</span></div>
+  <div class="mini-meta" id="miniMeta"><b id="miniTitle">Базовый минимум</b><span id="miniArtist">SABI, MIA BOYKA</span></div>
   <div class="mini-eq" id="miniEq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <button class="mini-play" id="miniPlay" type="button" aria-label="Play">
     <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="trk" cx="24" cy="24" r="22"/><circle class="prog" id="miniRing" cx="24" cy="24" r="22"/></svg>
@@ -975,10 +983,12 @@
     if (M.credit != null) $('credit').textContent = M.credit;
     $('credit').hidden = !M.credit;
     if (M.file) $('music').src = M.file;
+    // the song cover only dresses the player; the page background is its own image
     if (M.cover) {
-      $('coverImg').src = $('bgImg').src = $('miniCover').src = M.cover;
+      $('coverImg').src = $('miniCover').src = M.cover;
       document.querySelector('.player').style.setProperty('--cover-url', `url("${M.cover.replace(/"/g, '%22')}")`);
     }
+    if (CFG.background) $('bgImg').src = CFG.background;
     if (M.volume != null) {
       const v = Math.max(0, Math.min(100, +M.volume));
       $('volRange').value = v; $('vfill').style.width = v + '%'; $('volPct').textContent = v;

@@ -27,13 +27,14 @@ window.GENIX_CONFIG = {
     "button": "Message me"
   },
   "music": {
-    "title": "iPhone Kupi",
-    "artist": "Russian song",
+    "title": "Базовый минимум",
+    "artist": "SABI, MIA BOYKA",
     "file": "iphone-kupi.mp3",
-    "cover": "cover.png",
+    "cover": "song-cover.jpg",
     "volume": 40,
-    "credit": "Music: \"iPhone Kupi\". All rights belong to the artists."
+    "credit": "Music: \"Базовый минимум\" by SABI & MIA BOYKA. All rights belong to the artists."
   },
+  "background": "cover.png",
   "effects": {
     "snow": true,
     "sparkles": true,
