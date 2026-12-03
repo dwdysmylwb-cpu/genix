@@ -1,0 +1,57 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:06.000
+This is how you add a plugin to a Minecraft server.
+
+2
+00:00:06.300 --> 00:00:11.000
+Find the plugin you want on the store and press Download.
+
+3
+00:00:11.000 --> 00:00:15.800
+You get one .jar file. That file is the whole plugin.
+
+4
+00:00:16.300 --> 00:00:20.500
+First, stop your server. Type stop in the console.
+
+5
+00:00:20.500 --> 00:00:23.800
+On a hosting site, press its Stop button instead.
+
+6
+00:00:24.300 --> 00:00:29.000
+Open your server folder and go into the plugins folder.
+
+7
+00:00:29.000 --> 00:00:33.500
+Drag the .jar file inside.
+
+8
+00:00:33.500 --> 00:00:37.800
+On a hosting panel, upload it with the File Manager.
+
+9
+00:00:38.300 --> 00:00:43.000
+Start the server again.
+
+10
+00:00:43.000 --> 00:00:47.800
+In the console you can see the plugin load and turn on.
+
+11
+00:00:48.300 --> 00:00:55.800
+Join the server and try one of its commands, like /sethome.
+
+12
+00:00:56.300 --> 00:01:01.500
+Each plugin makes its own folder with a config.yml. Change what you want and save.
+
+13
+00:01:01.500 --> 00:01:05.800
+Then run its reload command, so you don't need a restart.
+
+14
+00:01:06.300 --> 00:01:11.500
+That's it. Every plugin goes in the same way.

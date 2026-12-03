@@ -65,6 +65,7 @@ window.GENIX_CONFIG = {
   ],
   "projects": [
     { "title": "ClipFit",   "desc": "Shrinks game clips to fit Discord's upload limit, right in the browser. Nothing gets uploaded.", "tech": ["HTML", "Claude"], "url": "clip/", "image": "work/clipfit.jpg", "color": "#3d8bff" },
+    { "title": "Genix Plugins", "desc": "My Minecraft plugin store for Paper and Spigot. Three free plugins, three PRO, a Discord bot and an install video.", "tech": ["Java", "HTML", "Claude"], "url": "mc/", "image": "work/plugins.jpg", "color": "#3fbf4a" },
     { "title": "This site", "desc": "My personal site with live Discord presence, music and a lot of small details.", "tech": ["HTML", "VS Code", "Claude"], "url": "", "image": "work/site.jpg", "color": "#f4f4f5" }
   ]
 };

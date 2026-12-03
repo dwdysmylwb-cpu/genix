@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Genix Plugins | Plugins for Minecraft servers</title>
+<meta name="description" content="Plugins for Paper and Spigot servers. The simple ones are free, the big systems are in PRO.">
+<meta name="theme-color" content="#3fbf4a">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* ---------- hero ---------- */
+  .hero .wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; align-items: center; gap: 30px; padding-top: 28px; padding-bottom: 40px; }
+  .hero h1 { font-weight: 700; font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1; margin-top: 10px; letter-spacing: -0.01em; }
+  /* the last line types itself out, with a square pixel caret */
+  .hero h1 .line { display: block; white-space: nowrap; color: var(--green-dk); min-height: 1em; }
+  .hero h1 .caret { display: inline-block; width: 0.42em; height: 0.78em; margin-left: 0.08em; background: var(--green); vertical-align: -0.04em; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .hero p { margin-top: 18px; font-size: 1.18rem; color: var(--text); max-width: 500px; }
+  .hero .row { display: flex; gap: 12px; margin-top: 26px; flex-wrap: wrap; }
+  .hero .facts { display: flex; gap: 14px 24px; flex-wrap: wrap; margin-top: 30px; padding-top: 22px; border-top: 2px dashed var(--line); }
+  .hero .facts div { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.95rem; line-height: 1.2; }
+  .hero .facts b { display: block; color: var(--ink); font-size: 1.2rem; font-weight: 700; }
+  .hero .facts svg { width: 30px; height: 30px; }
+  .hero .art { position: relative; justify-self: center; width: min(360px, 80vw); aspect-ratio: 1; }
+  .hero .art .p { position: absolute; transition: transform 0.6s cubic-bezier(.22,1,.36,1); }
+  .hero .art .p.main { inset: 0; z-index: 1; }
+  .hero .art .p.main img { width: 100%; height: 100%; object-fit: contain; animation: bob 5s ease-in-out infinite; }
+  /* plugin icons floating around the logo */
+  .hero .art .p.fl { width: 58px; height: 58px; z-index: 2; }
+  .hero .art .p.fl svg { width: 100%; height: 100%; filter: drop-shadow(0 6px 0 rgba(0,0,0,0.12)); animation: bob 4s ease-in-out infinite; animation-delay: var(--dl); }
+  .hero .art::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 2%; height: 9%; border-radius: 50%; background: rgba(0,0,0,0.12); filter: blur(10px); animation: shadow 5s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-14px) rotate(1.5deg); } }
+  @keyframes shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(0.82); opacity: 0.6; } }
+
+  /* ---------- plugins ---------- */
+  .tools { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 26px; }
+  .search { flex: 1; min-width: 220px; display: flex; align-items: center; gap: 10px; padding: 11px 18px; background: var(--soft); }
+  .search svg { width: 18px; height: 18px; }
+  .search input { flex: 1; border: 0; outline: none; background: none; font: inherit; font-size: 1rem; color: var(--ink); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-weight: 500; font-size: 0.95rem; padding: 8px 15px; background: var(--soft); color: var(--ink); transition: background 0.15s; }
+  .chip:hover { background: var(--line); }
+  .chip.on { background: var(--ink); color: #fff; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  /* a plugin: its colour on top, dripping down into the card like the top of the site */
+  .card { --s: 6px; position: relative; display: flex; flex-direction: column; background: var(--soft); transition: transform 0.2s; }
+  .card:hover { transform: translateY(-5px); }
+  .card .cap { position: relative; height: 112px; background: var(--c); }
+  .card .cap .tier { position: absolute; left: 22px; top: 16px; font-size: 0.88rem; color: rgba(255,255,255,0.9); }
+  .card .cap .ic { position: absolute; right: 18px; top: 18px; width: 84px; height: 84px; z-index: 2; filter: drop-shadow(0 8px 0 rgba(0,0,0,0.16)); transition: transform 0.3s; }
+  .card:hover .cap .ic { transform: translateY(-4px) rotate(-5deg); }
+  .card .drip { display: block; width: 100%; height: 48px; margin-top: -1px; }
+  .card .body { position: relative; display: flex; flex-direction: column; flex: 1; padding: 0 22px 22px; margin-top: -6px; }
+  .card h3 { font-weight: 700; font-size: 1.75rem; line-height: 1.05; }
+  .card p { margin-top: 8px; color: var(--text); font-size: 1rem; }
+  .card .feat { margin-top: 12px; font-size: 0.88rem; color: var(--muted); }
+  .card .feat b { font-weight: 500; color: var(--c-dk); }
+  .card .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 18px; }
+  .card .foot .bbtn { background: var(--c); }
+  .card .foot .bbtn:hover { background: var(--c-dk); }
+  .card .foot small { font-size: 0.85rem; color: var(--muted); }
+  .c-green  { --c: #3fbf4a; --c-dk: #2b9a37; }
+  .c-blue   { --c: #3b8cff; --c-dk: #2468d6; }
+  .c-pink   { --c: #e04fc8; --c-dk: #b532a0; }
+  .c-orange { --c: #ff8a1a; --c-dk: #e06a00; }
+  .c-red    { --c: #f0474f; --c-dk: #c92f37; }
+  .c-teal   { --c: #17b8a6; --c-dk: #0f9182; }
+  .empty { padding: 40px; text-align: center; color: var(--muted); background: var(--soft); }
+
+  /* ---------- PRO ---------- */
+  .prowrap { position: relative; }
+  .probox { --s: 8px; display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 34px; padding: 44px; background: var(--ink); color: #fff; }
+  .prowrap .peek { position: absolute; z-index: 2; right: -18px; top: -54px; width: 120px; transform: rotate(12deg); filter: drop-shadow(0 14px 18px rgba(0,0,0,0.3)); }
+  .probox .lbl { color: var(--orange); font-weight: 600; }
+  .probox h2 { font-weight: 700; font-size: clamp(1.9rem, 3.6vw, 2.6rem); line-height: 1.05; margin-top: 6px; }
+  .probox .lead { color: #a9adb6; margin-top: 10px; }
+  .probox .amt { font-weight: 700; font-size: 3.2rem; line-height: 1; margin-top: 24px; }
+  .probox .amt small { font-size: 1rem; font-weight: 400; color: #a9adb6; }
+  .probox ul { list-style: none; margin: 18px 0 24px; }
+  .probox li { display: flex; gap: 10px; align-items: center; padding: 6px 0; color: #e4e6ea; }
+  .probox li svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .probox .fine { margin-top: 12px; font-size: 0.85rem; color: #80848d; }
+  .probox .fine a { text-decoration: underline; }
+  .pro-list { display: grid; gap: 12px; align-content: center; }
+  .pro-item { display: flex; gap: 16px; align-items: center; padding: 14px; background: rgba(255,255,255,0.06); transition: background 0.2s; }
+  .pro-item:hover { background: rgba(255,255,255,0.1); }
+  .pro-item .ic { width: 62px; height: 62px; flex-shrink: 0; display: grid; place-items: center; background: var(--c); }
+  .pro-item .ic svg { width: 40px; height: 40px; }
+  .pro-item b { font-weight: 700; font-size: 1.2rem; }
+  .pro-item p { color: #a9adb6; font-size: 0.95rem; margin-top: 2px; }
+
+  /* ---------- discord ---------- */
+  .dc { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; }
+  .dc h2 { font-weight: 700; font-size: clamp(1.7rem, 3.2vw, 2.2rem); line-height: 1.1; }
+  .dc p { color: var(--text); margin-top: 10px; max-width: 440px; }
+  .dc .side { --s: 6px; background: var(--ink); color: #b9bbc2; padding: 18px 16px; font-size: .98rem; }
+  .dc .side .srv { color: #fff; font-weight: 700; padding: 0 8px 12px; margin-bottom: 8px; border-bottom: 2px solid #2b2d33; }
+  .dc .side .cat { font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: #8a8d96; padding: 10px 8px 4px; }
+  .dc .side .ch { padding: 4px 8px; }
+  .dc .side .ch::before { content: '#'; margin-right: 8px; color: #6c6f78; }
+  .dc .side .ch.lock::after { content: 'PRO'; margin-left: 8px; font-size: .7rem; padding: 1px 6px; background: var(--orange, #f0a020); color: var(--ink); }
+  .dc .side .ch.on { background: #2b2d33; color: #fff; }
+  /* ---------- install ---------- */
+  .install { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; padding: 36px; background: var(--soft); }
+  .install h2 { font-weight: 700; font-size: clamp(1.7rem, 3.2vw, 2.2rem); line-height: 1.1; }
+  .install p { color: var(--text); margin-top: 10px; max-width: 440px; }
+  .files { background: #fff; padding: 16px 18px; }
+  .files .bar { display: flex; gap: 6px; margin-bottom: 12px; }
+  .files .bar i { width: 8px; height: 8px; background: var(--line); }
+  .files div.f { display: flex; align-items: center; gap: 10px; padding: 6px 8px; color: var(--text); }
+  .files div.f.in { padding-left: 34px; }
+  .files div.f.new { background: #eafbea; color: var(--green-dk); }
+  .files svg { width: 18px; height: 18px; }
+
+  @media (max-width: 900px) {
+    .hero .wrap, .probox, .install, .dc { grid-template-columns: 1fr; }
+    .hero .art { order: -1; width: 230px; }
+    .hero .art .p.fl { width: 40px; height: 40px; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .probox { padding: 30px 24px; }
+  }
+  @media (max-width: 620px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header id="nav"></header>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1 class="rv">Good plugins for <span class="line"><span id="typed">your server</span><i class="caret"></i></span></h1>
+      <p class="rv" style="--d:.1s">I make plugins for Paper and Spigot. The simple ones are free to download. The big systems like economy, crates and land claims are in PRO.</p>
+      <div class="row rv" style="--d:.15s">
+        <a class="bbtn dark" href="#plugins">See the plugins</a>
+        <a class="bbtn" href="#pro">Get PRO</a>
+      </div>
+      <div class="facts rv" style="--d:.2s" id="facts"></div>
+    </div>
+    <div class="art rv" style="--d:.1s" id="art">
+      <span class="p main" data-k="10"><img src="img/logo.png" alt="Genix"></span>
+      <span class="p fl" data-k="26" data-i="coin" style="left:-2%;top:10%;--dl:-1s"></span>
+      <span class="p fl" data-k="34" data-i="shield" style="right:-4%;top:30%;--dl:-2.6s"></span>
+      <span class="p fl" data-k="20" data-i="chest" style="left:4%;bottom:6%;--dl:-0.4s"></span>
+      <span class="p fl" data-k="30" data-i="house" style="right:8%;bottom:-2%;--dl:-3.2s"></span>
+    </div>
+  </div>
+</section>
+
+<!-- plugins -->
+<section class="block" id="plugins">
+  <div class="wrap">
+    <div class="head rv"><h2>Plugins</h2><p>Each one does one job, and comes with a short config file.</p></div>
+    <div class="tools rv">
+      <label class="search px"><span id="searchIc"></span><input id="q" type="search" placeholder="Search plugins"></label>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>Nothing matches that yet.</div>
+  </div>
+</section>
+
+<!-- PRO -->
+<section class="block" id="pro">
+  <div class="wrap">
+    <div class="prowrap rv"><img class="peek" src="img/logo.png" alt=""><div class="probox px">
+      <div>
+        <div class="lbl">Genix PRO</div>
+        <h2>The big systems, in one payment</h2>
+        <p class="lead">Stuff that takes weeks to build yourself. You get every PRO plugin now, every one that comes later, and all the updates.</p>
+        <div class="amt" id="price"></div>
+        <ul id="perks"></ul>
+        <button class="bbtn" id="buy" type="button">Get PRO</button>
+        <div class="fine">Payment goes through our checkout partner and the download comes right after. By buying you agree to the <a href="terms.html">Terms</a>.</div>
+      </div>
+      <div class="pro-list" id="proList"></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- install -->
+<section class="block" id="install">
+  <div class="wrap">
+    <div class="install px rv">
+      <div>
+        <h2>Putting it on your server</h2>
+        <p>Download the .jar, drop it in your plugins folder and restart. The plugin writes its own config.yml, so you can change messages, limits and cooldowns without touching code.</p>
+        <a class="bbtn dark" href="tutorial.html" style="margin-top:20px">Watch the guide</a>
+      </div>
+      <div class="files px" id="files"></div>
+    </div>
+  </div>
+</section>
+
+<!-- discord -->
+<section class="block" id="discord">
+  <div class="wrap">
+    <div class="dc">
+      <div class="side px rv" aria-hidden="true">
+        <div class="srv">Genix Plugins</div>
+        <div class="cat">Info</div>
+        <div class="ch">welcome</div><div class="ch on">tutorials</div><div class="ch">get-roles</div>
+        <div class="cat">Support</div>
+        <div class="ch">open-a-ticket</div><div class="ch">help</div><div class="ch">bug-reports</div>
+        <div class="cat">PRO</div>
+        <div class="ch lock">pro-chat</div><div class="ch lock">pro-help</div>
+      </div>
+      <div class="rv" style="--d:.08s">
+        <h2>Come say hi on Discord</h2>
+        <p>Ask questions, report bugs, and see updates before anyone else. Need help in private? Open a ticket and you get a channel with just you and the team.</p>
+        <p>Bought PRO? Open a ticket and you get the PRO role and its own channels.</p>
+        <a class="bbtn" id="dcJoin" href="https://discord.gg/53HVuZ78bT" target="_blank" rel="noopener" style="margin-top:20px">Join the Discord</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="foot"></footer>
+
+<script src="site.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+
+  /* hero: the line that types itself */
+  (function typer() {
+    const el = $('typed'), words = ['your server', 'your SMP', 'your lobby', 'your friends', 'your server'];
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let w = 0, n = el.textContent.length, del = true;
+    const tick = () => {
+      const word = words[w];
+      if (del) { n--; if (n <= 5) { del = false; w = (w + 1) % words.length; } }
+      else { n++; if (n >= words[w].length) { del = true; el.textContent = words[w]; return setTimeout(tick, 2400); } }
+      el.textContent = (del ? word : words[w]).slice(0, n);
+      setTimeout(tick, del ? 45 : 85);
+    };
+    setTimeout(tick, 2600);
+  })();
+
+  /* hero: plugin icons around the logo, and everything leans a little toward the mouse */
+  document.querySelectorAll('#art .fl').forEach(f => f.innerHTML = pixelSvg(f.dataset.i));
+  addEventListener('pointermove', e => {
+    const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
+    document.querySelectorAll('#art .p').forEach(p => p.style.transform = `translate(${(-x * p.dataset.k).toFixed(1)}px, ${(-y * p.dataset.k).toFixed(1)}px)`);
+  });
+
+  /* hero: small facts under the buttons */
+  ART.paper = ['................', '..kkkkkkkkkk....', '..kwwwwwwwwkk...', '..kwkkkkkwwkwk..', '..kwwwwwwwwkkkk.', '..kwkkkkkkkwwwk.', '..kwwwwwwwwwwwk.', '..kwkkkkkkkkkwk.',
+    '..kwwwwwwwwwwwk.', '..kwkkkkkkwwwwk.', '..kwwwwwwwwwwwk.', '..kwwwwwwwwwwwk.', '..kkkkkkkkkkkkk.', '................', '................', '................'];
+  const free = PLUGINS.filter(p => p.tier === 'free').length;
+  $('facts').innerHTML = [['chest', PLUGINS.length + ' plugins', 'and more coming'], ['coin', free + ' are free', 'no account needed'], ['paper', '1.20+', 'Paper, Spigot, Purpur']]
+    .map(([i, b, t]) => `<div>${pixelSvg(i)}<span><b>${b}</b>${t}</span></div>`).join('');
+
+  ART.glass = ['..kkkk..........', '.kccbbk.........', 'kcwccbbk........', 'kcccbbbk........', 'kccbbbbk........', 'kcbbbbbk........', '.kbbbbk.........', '..kkkkSk........',
+    '......kSk.......', '.......kSk......', '........kSk.....', '.........kk.....', '................', '................', '................', '................'];
+  $('searchIc').innerHTML = pixelSvg('glass');
+
+  /* plugin cards with search and categories */
+  const CATS = ['All', 'Free', 'PRO', ...new Set(PLUGINS.map(p => p.cat))];
+  let cat = 'All';
+  $('chips').innerHTML = CATS.map(c => `<button class="chip${c === cat ? ' on' : ''}" data-c="${esc(c)}" type="button">${esc(c)}</button>`).join('');
+  $('chips').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    cat = b.dataset.c;
+    document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b));
+    render();
+  });
+  $('q').addEventListener('input', render);
+  function render() {
+    const q = $('q').value.trim().toLowerCase();
+    const list = PLUGINS.filter(p =>
+      (cat === 'All' || (cat === 'Free' && p.tier === 'free') || (cat === 'PRO' && p.tier === 'pro') || p.cat === cat) &&
+      (!q || (p.name + ' ' + p.desc + ' ' + p.feat.join(' ') + ' ' + p.cat).toLowerCase().includes(q)));
+    $('grid').innerHTML = list.map(p => {
+      const pro = p.tier === 'pro';
+      const btn = pro ? `<a class="bbtn small" href="#pro">Get PRO</a>`
+        : p.file ? `<a class="bbtn small" href="${esc(p.file)}" download>Download</a>`
+        : `<button class="bbtn small" type="button" data-soon="${esc(p.name)}">Download</button>`;
+      return `<article class="card px c-${p.color}">
+        <div class="cap"><span class="tier">${pro ? 'PRO' : 'Free'}</span>${pixelSvg(p.icon, 'ic')}</div>
+        <svg class="drip" data-seed="${p.name.length * 31 + p.icon.length * 7}" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="body">
+          <h3>${esc(p.name)}</h3>
+          <p>${esc(p.desc)}</p>
+          <div class="feat">${p.feat.map(f => `<b>${esc(f)}</b>`).join(', ')}</div>
+          <div class="foot">${btn}<small>${esc(p.cat)}, 1.20+</small></div>
+        </div>
+      </article>`;
+    }).join('');
+    $('empty').hidden = list.length > 0;
+    cardDrips();
+  }
+  /* each card gets its own uneven drip under its colour */
+  function cardDrips() {
+    document.querySelectorAll('.card .drip').forEach(svg => {
+      const w = Math.max(200, Math.round(svg.getBoundingClientRect().width));
+      const path = dripPath(w, +svg.dataset.seed, 12);
+      svg.setAttribute('viewBox', `0 0 ${w} 48`);
+      svg.innerHTML = `<path d="${path(0)}" fill="var(--c)"/>`;
+    });
+  }
+  addEventListener('resize', () => { clearTimeout(cardDrips.t); cardDrips.t = setTimeout(cardDrips, 120); });
+  render();
+  $('grid').addEventListener('click', e => {
+    const b = e.target.closest('[data-soon]'); if (!b) return;
+    popup('Almost ready', `${b.dataset.soon} is being finished. It will be up for download very soon.`);
+  });
+
+  /* PRO */
+  $('price').innerHTML = `${esc(STORE.price)} <small>one time</small>`;
+  ART.check = ['..............kk', '.............kyk', '............kyYk', '...........kyYk.', 'kk........kyYk..', 'kyk......kyYk...', 'kYyk....kyYk....', '.kYyk..kyYk.....',
+    '..kYykkyYk......', '...kYyyYk.......', '....kYYk........', '.....kk.........', '................', '................', '................', '................'];
+  $('perks').innerHTML = ['Every PRO plugin', 'Every PRO plugin that comes later', 'All updates', 'Help first on Discord']
+    .map(t => `<li>${pixelSvg('check')}${esc(t)}</li>`).join('');
+  $('proList').innerHTML = PLUGINS.filter(p => p.tier === 'pro').map(p =>
+    `<div class="pro-item px c-${p.color}"><span class="ic px">${pixelSvg(p.icon)}</span><div><b>${esc(p.name)}</b><p>${esc(p.desc)}</p></div></div>`).join('');
+  $('buy').onclick = () => {
+    if (STORE.checkoutUrl) location.href = STORE.checkoutUrl;
+    else popup('PRO opens soon', 'The checkout isn\'t open yet. Check back in a little while.');
+  };
+
+  /* the little file window in "Putting it on your server" */
+  ART.folder = ['................', '.kkkkk..........', 'kyyyyyk.........', 'kyyyyyykkkkkkkk.', 'kYYYYYYYYYYYYYYk', 'kyyyyyyyyyyyyyyk', 'kyyyyyyyyyyyyyyk', 'kyyyyyyyyyyyyyyk',
+    'kyyyyyyyyyyyyyyk', 'kyyyyyyyyyyyyyyk', 'kyyyyyyyyyyyyyyk', 'kYYYYYYYYYYYYYYk', '.kkkkkkkkkkkkkk.', '................', '................', '................'];
+  ART.jar = ['................', '....kkkkkkkk....', '....kSSSSSSk....', '....kkkkkkkk....', '...kccccccbbk...', '..kcwccccccbbk..', '..kcwcccccccbk..', '..kcccoooooccbk.',
+    '..kccoyyyyoccbk.', '..kccoyyyyoccbk.', '..kcccooooocbbk.', '..kcccccccccbbk.', '..kbccccccccbbk.', '...kbbbbbbbbbk..', '....kkkkkkkkk...', '................'];
+  ART.page = ['................', '...kkkkkkkk.....', '...kwwwwwwkk....', '...kwwwwwwkwk...', '...kwkkkkwkkkk..', '...kwwwwwwwwwk..', '...kwkkkkkkkwk..', '...kwwwwwwwwwk..',
+    '...kwkkkkkkwwk..', '...kwwwwwwwwwk..', '...kwkkkkkkkwk..', '...kwwwwwwwwwk..', '...kwwwwwwwwwk..', '...kkkkkkkkkkk..', '................', '................'];
+  $('files').innerHTML = '<div class="bar"><i></i><i></i><i></i></div>' + [
+    ['folder', 'plugins', ''], ['jar', 'GxHomes.jar', 'in new'], ['folder', 'GxHomes', 'in'], ['page', 'config.yml', 'in'], ['jar', 'GxSpawn.jar', 'in']
+  ].map(([ic, n, c], i) => `<div class="f ${c}"${i === 3 ? ' style="padding-left:60px"' : ''}>${pixelSvg(ic)}${n}</div>`).join('');
+  reveal();
+</script>
+</body>
+</html>

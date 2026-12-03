@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact us | Genix Plugins</title>
+<meta name="description" content="Get in touch with Genix Plugins.">
+<meta name="theme-color" content="#3fbf4a">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .contact .panel { padding: 24px; }
+  .contact h2 { font-weight: 700; font-size: 1.45rem; }
+  .contact p { color: var(--text); margin-top: 8px; }
+  .contact ul { margin: 12px 0 0 22px; color: var(--text); }
+  .contact li::marker { color: var(--green-dk); }
+  .contact .bbtn { margin-top: 18px; }
+  .contact .ic { width: 58px; height: 58px; margin-bottom: 12px; display: grid; place-items: center; background: var(--soft); border-radius: 16px; }
+  .contact .ic svg { width: 40px; height: 40px; }
+  @media (max-width: 800px) { .contact { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header id="nav"></header>
+<div class="pagehead">
+  <div class="wrap"><h1 class="rv">Contact us</h1><p class="rv" style="--d:.1s">Questions, bugs, ideas or help with PRO. Here's how to reach us.</p></div>
+</div>
+<section class="block"><div class="wrap">
+
+<div class="contact">
+  <div class="panel rv">
+    <div class="ic" id="icChat"></div>
+    <h2>Join the Discord</h2>
+    <p>The fastest way to reach us. Ask in #help, or open a private ticket in #open-a-ticket and talk to the team one on one.</p>
+    <a class="bbtn" id="dcBtn" target="_blank" rel="noopener">Join the server</a>
+  </div>
+  <div class="panel rv" style="--d:.08s">
+    <div class="ic" id="icBug"></div>
+    <h2>Reporting a bug?</h2>
+    <p>Send these and we can fix it much faster:</p>
+    <ul>
+      <li>The plugin name and its version</li>
+      <li>Your server type and version (for example Paper 1.21.1)</li>
+      <li>What you did, and what happened</li>
+      <li>Any error from the server console</li>
+    </ul>
+  </div>
+  <div class="panel rv" style="--d:.16s">
+    <div class="ic" id="icCoin"></div>
+    <h2>Payment or a receipt</h2>
+    <p>For anything about a PRO payment, reply to the receipt email from our checkout partner, or open a "PRO and payments" ticket on Discord with your order number.</p>
+  </div>
+  <div class="panel rv" style="--d:.24s">
+    <div class="ic" id="icShield"></div>
+    <h2>Privacy requests</h2>
+    <p>Want to know what we have about you, or want it deleted? Open a ticket on Discord. See the <a href="privacy.html" style="color:var(--green-dk);text-decoration:underline">Privacy policy</a>.</p>
+  </div>
+</div>
+</div></section>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+  ART.chat = ['................', '.kkkkkkkkkkkkk..', 'kwwwwwwwwwwwwwk.', 'kwkkwkkkwkkkwwk.', 'kwwwwwwwwwwwwwk.', 'kwkkkwkkkkwwwwk.', 'kwwwwwwwwwwwwwk.', '.kkkwkkkkkkkkk..',
+    '...kwk..........', '...kk...........', '................', '................', '................', '................', '................', '................'];
+  ART.bug = ['....k......k....', '.....k....k.....', '......kkkk......', '.....kRRRRk.....', '..k.kRrrrrRk.k..', '...kRrkrrkrRk...', '..kkRrrrrrrRkk..', '....kRrrrrrRk...',
+    '..kkRrrkrrrRkk..', '...kRrrrrkrRk...', '..k.kRrrrrRk.k..', '.....kRRRRk.....', '......kkkk......', '................', '................', '................'];
+  document.getElementById('icChat').innerHTML = pixelSvg('chat');
+  document.getElementById('icBug').innerHTML = pixelSvg('bug');
+  document.getElementById('icCoin').innerHTML = pixelSvg('coin');
+  document.getElementById('icShield').innerHTML = pixelSvg('shield');
+  document.getElementById('dcBtn').href = STORE.discord;
+</script>
+</body>
+</html>

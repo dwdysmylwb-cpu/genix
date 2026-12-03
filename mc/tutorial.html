@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Install guide | Genix Plugins</title>
+<meta name="description" content="A one minute video on putting a plugin on your Minecraft server, with captions.">
+<meta name="theme-color" content="#3fbf4a">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .player { background: var(--ink); padding: 10px; max-width: 980px; margin: 0 auto; --s: 8px; }
+  .player video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #fff; }
+  .player video::cue { font-family: 'Pixelify Sans', sans-serif; font-size: 1.05rem; background: rgba(23, 24, 28, .82); color: #fff; line-height: 1.5; }
+  .cc { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 980px; margin: 14px auto 0; }
+  .cc span { color: var(--text); font-size: .95rem; margin-right: 4px; }
+  .cc button { font: inherit; font-size: .9rem; border: 0; cursor: pointer; padding: 7px 14px; background: var(--soft); color: var(--ink); --s: 4px; }
+  .cc button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .cc button:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+  .written { max-width: 720px; margin: 54px auto 0; }
+  .written h2 { font-weight: 700; font-size: 1.6rem; }
+  .written ol { margin: 16px 0 0; padding-left: 1.3em; }
+  .written li { margin: 0 0 14px; color: var(--text); line-height: 1.6; }
+  .written li b { color: var(--ink); font-weight: 600; }
+  .written code { font-family: Consolas, monospace; font-size: .92em; background: var(--soft); padding: 1px 6px; }
+  .written .more { margin-top: 26px; color: var(--text); }
+</style>
+</head>
+<body>
+<header id="nav"></header>
+<div class="pagehead">
+  <div class="wrap"><h1 class="rv">Install guide</h1><p class="rv" style="--d:.1s">One minute, start to finish. Works the same for every plugin.</p></div>
+</div>
+<section class="block"><div class="wrap">
+  <div class="player px rv">
+    <video id="vid" controls preload="metadata" playsinline poster="video/install-plugins-poster.jpg">
+      <source src="video/install-plugins.mp4" type="video/mp4">
+      <track kind="subtitles" src="video/install-plugins.en.vtt" srclang="en" label="English" default>
+      <track kind="subtitles" src="video/install-plugins.he.vtt" srclang="he" label="עברית">
+    </video>
+  </div>
+  <div class="cc rv" role="group" aria-label="Captions">
+    <span>Captions</span>
+    <button class="px" type="button" data-lang="en" aria-pressed="true">English</button>
+    <button class="px" type="button" data-lang="he" aria-pressed="false" lang="he">עברית</button>
+    <button class="px" type="button" data-lang="off" aria-pressed="false">Off</button>
+  </div>
+
+  <div class="written rv">
+    <h2>The same, in writing</h2>
+    <ol>
+      <li><b>Download the plugin.</b> Pick it on the <a href="index.html#plugins">store</a> and press Download. You get one <code>.jar</code> file.</li>
+      <li><b>Stop the server.</b> Type <code>stop</code> in the console, or press Stop on your host's panel.</li>
+      <li><b>Put the jar in the plugins folder.</b> It's inside your server folder. On a host, upload it with the File Manager.</li>
+      <li><b>Start the server.</b> The console shows the plugin loading and turning on.</li>
+      <li><b>Try it in game.</b> Join and run one of its commands, for example <code>/sethome</code>.</li>
+      <li><b>Change the settings if you want.</b> Edit <code>plugins/&lt;name&gt;/config.yml</code>, save, then run the plugin's reload command, like <code>/gxhomes reload</code>.</li>
+    </ol>
+    <p class="more">Stuck? Most problems are an old server version. The plugins need Paper or Spigot 1.20 or newer. The <a href="faq.html">FAQ</a> has the rest, or ask us on <a href="https://discord.gg/53HVuZ78bT" target="_blank" rel="noopener">Discord</a>. The same video is in #tutorials there.</p>
+  </div>
+</div></section>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+  // caption buttons: one track showing at a time, or none
+  const vid = document.getElementById('vid');
+  const buttons = document.querySelectorAll('.cc button');
+  function show(lang) {
+    [...vid.textTracks].forEach(t => { t.mode = t.language === lang ? 'showing' : 'disabled'; });
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  }
+  buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.lang)));
+  show('en');
+</script>
+</body>
+</html>
