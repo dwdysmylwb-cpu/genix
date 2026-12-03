@@ -2,29 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.ipify.org https://api64.ipify.org; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Genix About</title>
 <meta name="description" content="Genix About">
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex, nofollow">
 <meta property="og:title" content="Genix About">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="../favicon.png">
-<style>
-  html, body { height: 100%; margin: 0; }
-  body { background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; display: flex; align-items: center; justify-content: center; }
-  #ip { font-size: 12vw; font-weight: bold; word-break: break-all; text-align: center; padding: 0 4vw; }
-  #ip.v6 { font-size: 5vw; }
-</style>
+<link rel="stylesheet" href="ip.css">
 </head>
 <body>
 <div id="ip"></div>
-<script>
-const get = u => fetch(u, { cache: 'no-store' }).then(r => r.json()).then(j => j.ip);
-const show = ip => { const el = document.getElementById('ip'); el.textContent = ip; el.className = ip.includes(':') ? 'v6' : ''; };
-get('https://api.ipify.org?format=json')
-  .catch(() => get('https://api64.ipify.org?format=json'))
-  .then(show)
-  .catch(() => show('No connection'));
-</script>
+<script src="ip.js"></script>
 </body>
 </html>
