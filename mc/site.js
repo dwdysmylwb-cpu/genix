@@ -9,6 +9,8 @@ const STORE = {
   checkoutUrl: '',            // paste the checkout link (Lemon Squeezy, Gumroad...) to turn on Get PRO
   price: '$9.99',             // what the page shows for PRO
   discord: 'https://discord.gg/53HVuZ78bT',   // the server invite, never expires
+  proApi: 'https://e4moq1lron.apps.bot-hosting.cloud',   // the bot: checks the PRO role and hands out PRO files
+  discordClientId: '1577806432336875600',                 // the bot's Discord app, used for Log in with Discord
   updated: 'December 2, 2026' // date shown on the legal pages
 };
 
@@ -171,7 +173,7 @@ function chrome() {
   if (foot) foot.innerHTML = `<div class="wrap">
       <div class="fcol"><a class="brand" href="index.html"><img src="${LOGO}" alt="">Genix</a>
         <p>Plugins for Paper and Spigot servers. Made by Genix in Israel.</p></div>
-      <div class="fcol"><b>Store</b><a href="index.html#plugins">Plugins</a><a href="index.html#pro">PRO</a><a href="tutorial.html">Install guide</a><a href="faq.html">FAQ</a></div>
+      <div class="fcol"><b>Store</b><a href="index.html#plugins">Plugins</a><a href="index.html#pro">PRO</a><a href="pro.html">PRO downloads</a><a href="tutorial.html">Install guide</a><a href="faq.html">FAQ</a></div>
       <div class="fcol"><b>Genix</b><a href="about.html">About</a><a href="contact.html">Contact us</a><a href="${STORE.discord}" target="_blank" rel="noopener">Discord</a><a href="../">Genix</a></div>
       <div class="fcol"><b>Legal</b><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a></div>
     </div>

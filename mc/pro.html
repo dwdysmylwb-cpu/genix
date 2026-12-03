@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRO downloads | Genix Plugins</title>
+<meta name="description" content="Log in with Discord and download every Genix PRO plugin.">
+<meta name="theme-color" content="#3fbf4a">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .gate { --s: 8px; display: grid; grid-template-columns: 1fr auto; gap: 30px; align-items: center; padding: 38px 40px; background: var(--ink); color: #fff; }
+  .gate h2 { font-weight: 700; font-size: 2rem; line-height: 1.1; }
+  .gate p { color: #a9adb6; margin-top: 10px; max-width: 560px; }
+  .gate .acts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  .gate .pic { width: 96px; height: 96px; }
+  .bbtn.dc { background: #5865f2; }
+  .bbtn.dc:hover { background: #4752c4; }
+  .bbtn.dc svg { width: 22px; height: 22px; }
+  .who { display: flex; align-items: center; gap: 14px; }
+  .who img { width: 64px; height: 64px; --s: 6px; background: #2b2d33; }
+  .who small { display: block; color: #a9adb6; font-size: .9rem; }
+  .who b { font-size: 1.5rem; font-weight: 700; }
+  .badge { display: inline-block; margin-left: 8px; padding: 2px 10px 4px; font-size: .8rem; background: var(--orange); color: var(--ink); vertical-align: middle; --s: 3px; }
+  .msg { margin-top: 26px; padding: 16px 20px; background: var(--soft); color: var(--text); --s: 6px; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 30px; }
+  .card { --s: 6px; position: relative; display: flex; flex-direction: column; background: var(--soft); transition: transform 0.2s; }
+  .card:hover { transform: translateY(-5px); }
+  .card .cap { position: relative; height: 112px; background: var(--c); }
+  .card .cap .tier { position: absolute; left: 22px; top: 16px; font-size: 0.88rem; color: rgba(255,255,255,0.9); }
+  .card .cap .ic { position: absolute; right: 18px; top: 18px; width: 84px; height: 84px; z-index: 2; filter: drop-shadow(0 8px 0 rgba(0,0,0,0.16)); transition: transform 0.3s; }
+  .card:hover .cap .ic { transform: translateY(-4px) rotate(-5deg); }
+  .card .drip { display: block; width: 100%; height: 48px; margin-top: -1px; }
+  .card .body { position: relative; display: flex; flex-direction: column; flex: 1; padding: 0 22px 22px; margin-top: -6px; }
+  .card h3 { font-weight: 700; font-size: 1.75rem; line-height: 1.05; }
+  .card p { margin-top: 8px; color: var(--text); font-size: 1rem; }
+  .card .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 18px; }
+  .card .foot .bbtn { background: var(--c); }
+  .card .foot .bbtn:hover { background: var(--c-dk); }
+  .card .foot .bbtn[disabled] { opacity: .6; cursor: wait; }
+  .card .foot small { font-size: 0.85rem; color: var(--muted); }
+  .c-green  { --c: #3fbf4a; --c-dk: #2b9a37; } .c-blue { --c: #3b8cff; --c-dk: #2468d6; } .c-pink { --c: #e04fc8; --c-dk: #b532a0; }
+  .c-orange { --c: #ff8a1a; --c-dk: #e06a00; } .c-red { --c: #f0474f; --c-dk: #c92f37; } .c-teal { --c: #17b8a6; --c-dk: #0f9182; }
+  .c-purple { --c: #9b5cf0; --c-dk: #7a3dd0; } .c-sky { --c: #22aee6; --c-dk: #148bbd; } .c-yellow { --c: #f0aa00; --c-dk: #c78600; }
+
+  .setup { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; margin-top: 60px; }
+  .setup h2 { font-weight: 700; font-size: 1.6rem; }
+  .setup p { color: var(--text); margin-top: 10px; }
+  .setup code { font-family: Consolas, monospace; font-size: .92em; background: var(--soft); padding: 1px 6px; }
+  .setup a:not(.bbtn) { color: var(--green-dk); text-decoration: underline; text-underline-offset: 3px; }
+  .fine { margin-top: 40px; font-size: .9rem; color: var(--muted); }
+
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } .gate { grid-template-columns: 1fr; } .gate .acts { justify-content: flex-start; } .setup { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } .gate { padding: 28px 24px; } }
+</style>
+</head>
+<body>
+<header id="nav"></header>
+<div class="pagehead">
+  <div class="wrap"><h1 class="rv">PRO downloads</h1><p class="rv" style="--d:.1s">Log in with the Discord account that has the PRO role. Every PRO plugin is here, always the newest version.</p></div>
+</div>
+
+<section class="block"><div class="wrap">
+  <div class="gate px rv" id="gate"><div><h2>Checking...</h2></div></div>
+  <div class="msg px" id="msg" hidden></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="setup" id="setup" hidden>
+    <div>
+      <h2>Putting them on your server</h2>
+      <p>Stop the server, drop the .jar files in the <code>plugins</code> folder and start it again. Each plugin writes its own <code>config.yml</code> the first time. Change it, save, and use the plugin's reload command. No restart needed for that.</p>
+      <p>GxAuction and GxDaily pay out money through <b>GxEconomy</b>, or through <b>Vault</b> if your server runs another economy plugin. Have one of the two installed.</p>
+      <a class="bbtn dark" href="tutorial.html" style="margin-top:18px">Watch the install guide</a>
+    </div>
+    <div>
+      <h2>Stuck on something?</h2>
+      <p>Ask in <b>#pro-help</b> on the Discord. PRO questions get answered first. The bot also sent you a full guide in your DMs, with the first commands for every plugin. If it never arrived, ask the team to send it again.</p>
+      <a class="bbtn" id="dcHelp" href="#" target="_blank" rel="noopener" style="margin-top:18px">Open the Discord</a>
+    </div>
+  </div>
+  <p class="fine">PRO files are for your own servers. Sharing them ends PRO for that account. We only read your Discord name, picture and id to check the role. Nothing else.</p>
+</div></section>
+
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const API = STORE.proApi, KEY = 'gx_pro_session';
+  const HERE = location.origin + location.pathname;
+  $('dcHelp').href = STORE.discord;
+
+  const DC = '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4a12.7 12.7 0 0 1-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.4 8 10.4s2.2 1.1 2.2 2.5-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.5 2.2-2.5 2.2 1.1 2.2 2.5-1 2.4-2.2 2.4Z"/></svg>';
+
+  function gate(html) { $('gate').innerHTML = html; }
+  function note(text) { $('msg').hidden = !text; $('msg').textContent = text || ''; }
+
+  function login() {
+    const state = crypto.getRandomValues(new Uint32Array(4)).join('-');
+    sessionStorage.setItem('gx_state', state);
+    location.href = 'https://discord.com/oauth2/authorize?' + new URLSearchParams({
+      client_id: STORE.discordClientId, response_type: 'token', scope: 'identify', redirect_uri: HERE, state, prompt: 'none'
+    });
+  }
+  function logout() { localStorage.removeItem(KEY); showLogin(); }
+
+  function showLogin() {
+    $('grid').innerHTML = ''; $('setup').hidden = true; note('');
+    gate(`<div><h2>Log in to download</h2><p>Use the Discord account you have PRO on. It takes one click and you stay logged in for a week.</p></div>
+      <div class="acts"><button class="bbtn dc" id="loginBtn" type="button">${DC}Log in with Discord</button></div>`);
+    $('loginBtn').onclick = login;
+  }
+
+  async function call(path, body) {
+    const r = await fetch(API + path, {
+      method: body ? 'POST' : 'GET',
+      headers: { 'Content-Type': 'application/json', ...(localStorage.getItem(KEY) ? { Authorization: 'Bearer ' + localStorage.getItem(KEY) } : {}) },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(data.error || 'Something went wrong.'), { status: r.status });
+    return data;
+  }
+
+  const who = (u, pro) => `<div class="who"><img class="px" src="${esc(u.avatar)}" alt=""><div><small>Logged in as</small><b>${esc(u.name)}</b>${pro ? '<span class="badge">PRO</span>' : ''}</div></div>`;
+
+  async function load() {
+    gate('<div><h2>Checking your roles...</h2></div>');
+    let me;
+    try { me = await call('/api/me'); }
+    catch (e) {
+      if (e.status === 401) { localStorage.removeItem(KEY); return showLogin(); }
+      return gate(`<div><h2>The download server didn't answer</h2><p>Try again in a minute. If it keeps happening, tell us on the Discord.</p></div>
+        <div class="acts"><button class="bbtn" type="button" onclick="load()">Try again</button></div>`);
+    }
+    const out = `<button class="bbtn ghost small" type="button" id="outBtn">Log out</button>`;
+
+    if (!me.inGuild) {
+      gate(`<div>${who(me.user)}<p>You're not in the Genix Discord yet. Join it, then come back and press Check again.</p></div>
+        <div class="acts"><a class="bbtn dc" href="${esc(me.invite)}" target="_blank" rel="noopener">${DC}Join the Discord</a><button class="bbtn white" type="button" onclick="load()">Check again</button>${out}</div>`);
+    } else if (!me.pro) {
+      gate(`<div>${who(me.user)}<p>This account doesn't have PRO yet. Got PRO on a different Discord account? Log out and use that one. Just bought it? Open a ticket and the team gives you the role.</p></div>
+        <div class="acts"><a class="bbtn" href="index.html#pro">Get PRO</a><button class="bbtn white" type="button" onclick="load()">Check again</button>${out}</div>`);
+    } else {
+      gate(`<div>${who(me.user, true)}<p>Every download below is yours. Thanks for supporting Genix.</p></div><div class="acts">${out}</div>`);
+      renderFiles(me);
+    }
+    $('outBtn').onclick = logout;
+  }
+
+  function renderFiles(me) {
+    if (!me.ready || !me.files.length) { note('The files are being updated right now. Try again in a few minutes.'); return; }
+    note('');
+    const byName = Object.fromEntries(PLUGINS.map(p => [p.name, p]));
+    $('grid').innerHTML = me.files.map(f => {
+      const p = byName[f.plugin] || { color: 'orange', icon: 'chest', desc: '' };
+      return `<article class="card px c-${p.color}">
+        <div class="cap"><span class="tier">PRO</span>${pixelSvg(p.icon, 'ic')}</div>
+        <svg class="drip" data-seed="${f.plugin.length * 31 + p.icon.length * 7}" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="body"><h3>${esc(f.plugin)}</h3><p>${esc(p.desc)}</p>
+          <div class="foot"><button class="bbtn small" type="button" data-file="${esc(f.name)}">Download</button><small>v${esc(f.version)}, ${Math.round(f.size / 1024)} KB</small></div>
+        </div></article>`;
+    }).join('');
+    $('setup').hidden = false;
+    document.querySelectorAll('.card .drip').forEach(svg => {
+      const w = Math.max(200, Math.round(svg.getBoundingClientRect().width));
+      svg.setAttribute('viewBox', `0 0 ${w} 48`);
+      svg.innerHTML = `<path d="${dripPath(w, +svg.dataset.seed, 12)(0)}" fill="var(--c)"/>`;
+    });
+  }
+
+  $('grid').addEventListener('click', async e => {
+    const b = e.target.closest('[data-file]'); if (!b) return;
+    b.disabled = true; const was = b.textContent; b.textContent = 'Getting it...';
+    try { const { url } = await call('/api/ticket', { file: b.dataset.file }); location.href = url; }
+    catch (err) { if (err.status === 401) return showLogin(); popup('Download stopped', err.message); }
+    finally { setTimeout(() => { b.disabled = false; b.textContent = was; }, 1500); }
+  });
+
+  /* coming back from Discord: the login is in the address after # */
+  (async () => {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.has('access_token') || h.has('error')) {
+      history.replaceState(null, '', HERE);
+      if (h.get('error') === 'interaction_required' || h.get('error') === 'consent_required') {
+        // first time: Discord needs a yes on its own page
+        const state = crypto.getRandomValues(new Uint32Array(4)).join('-');
+        sessionStorage.setItem('gx_state', state);
+        location.href = 'https://discord.com/oauth2/authorize?' + new URLSearchParams({ client_id: STORE.discordClientId, response_type: 'token', scope: 'identify', redirect_uri: HERE, state });
+        return;
+      }
+      if (h.get('error') || h.get('state') !== sessionStorage.getItem('gx_state')) { showLogin(); return note('The login didn\'t go through. Press Log in with Discord again.'); }
+      sessionStorage.removeItem('gx_state');
+      try { const { session } = await call('/api/login', { access_token: h.get('access_token') }); localStorage.setItem(KEY, session); }
+      catch (e) { showLogin(); return note(e.message); }
+    }
+    if (localStorage.getItem(KEY)) load(); else showLogin();
+  })();
+</script>
+</body>
+</html>
