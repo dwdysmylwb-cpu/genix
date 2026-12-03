@@ -62,23 +62,60 @@ function logout() {
 function drawMe() {
   const me = $('#me');
   if (!S.user) { me.hidden = true; return; }
-  me.hidden = false;
+  me.hidden = false; me.classList.add('glass');
   me.innerHTML = `${ava(S.user)}<span>${h(S.user.name)}</span><button data-act="logout">Log out</button>`;
 }
 
-// the yellow circle from the About page: grows out of the button you pressed, then opens onto the next screen
-function wipe(from, then) {
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// the iris: a white circle grows out of what you pressed until it covers the screen,
+// the screen changes underneath, then a hole opens in the middle and widens onto the new one
+let irisBusy = false;
+function iris(from, then, say = '') {
+  if (still() || irisBusy) { then(); return; }
+  irisBusy = true;
   const r = from?.getBoundingClientRect?.() || { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
   const x = r.left + r.width / 2, y = r.top + r.height / 2;
-  const el = document.createElement('div'); el.className = 'wipe'; document.body.append(el);
-  const big = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  el.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${big}px at ${x}px ${y}px)` }], { duration: 520, easing: 'cubic-bezier(.7,0,.3,1)', fill: 'forwards' })
+  const el = document.createElement('div'); el.className = 'iris';
+  el.style.setProperty('--hole', '-2px');
+  el.innerHTML = say ? `<div class="say">${say}</div>` : '';
+  document.body.append(el);
+  const big = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 2;
+  const ease = 'cubic-bezier(.7,0,.2,1)';
+  el.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${big}px at ${x}px ${y}px)` }], { duration: 560, easing: ease, fill: 'forwards' })
     .finished.then(async () => {
-      await then();
-      const cx = innerWidth / 2, cy = innerHeight / 2, b2 = Math.hypot(cx, cy);
-      await el.animate([{ clipPath: `circle(${b2}px at ${cx}px ${cy}px)` }, { clipPath: `circle(0px at ${cx}px ${cy}px)` }], { duration: 520, easing: 'cubic-bezier(.7,0,.3,1)', fill: 'forwards' }).finished;
-      el.remove();
+      const s = el.querySelector('.say');
+      try { await then(); } catch { }
+      if (s) { s.classList.add('on'); await sleep(1100); s.classList.remove('on'); await sleep(180); }
+      const far = Math.hypot(innerWidth, innerHeight) / 2 + 4;
+      await el.animate([{ '--hole': '-2px' }, { '--hole': far + 'px' }], { duration: 760, easing: ease, fill: 'forwards' }).finished;
+      el.remove(); irisBusy = false;
     });
+}
+
+// the blurred product behind the glass, so every round has its own light
+function art(url) {
+  const a = $('.scene .art'); if (!a) return;
+  if (!url) { a.classList.remove('on'); return; }
+  const u = img(url); if (!u) return;
+  if (a.dataset.u !== u) { a.dataset.u = u; a.style.backgroundImage = `url("${u}")`; }
+  a.classList.add('on');
+}
+
+// a column of digits that spins and stops on `last`
+function reelHTML(last, spins = 14) {
+  const ds = Array.from({ length: spins }, () => Math.floor(Math.random() * 10));
+  return `<span class="reel"><span class="strip" data-n="${spins + 1}">${ds.map(d => `<b>${d}</b>`).join('')}<b>${h(last)}</b></span></span>`;
+}
+function spin(box, base = 1200, step = 220, done) {
+  const strips = [...box.querySelectorAll('.strip')];
+  void box.offsetWidth;
+  strips.forEach((s, i) => {
+    const n = Number(s.dataset.n);
+    s.style.transitionDuration = (still() ? 0 : base + i * step) + 'ms';
+    s.style.transform = `translateY(-${(n - 1) / n * 100}%)`;
+  });
+  if (done) setTimeout(done, still() ? 0 : base + (strips.length - 1) * step);
 }
 
 function mount(key, html, cls = '') {
@@ -114,16 +151,15 @@ function confetti(n = 140) {
 
 /* ---------------- screens outside a room ---------------- */
 function landing() {
-  S.key = '';
-  const words = 'Real products  Real shekels  Closest guess wins  Israeli stores  Play with friends  ';
+  S.key = ''; art(null);
   mount('landing', `
     <div class="hero">
       <h1 class="word"><span><i>PRICE</i></span><span><i class="accent" style="animation-delay:.12s">GUESS</i></span></h1>
+      <div class="meter glass" aria-label="The price is hidden"><span class="cur">₪</span>${reelHTML('?')}<span class="sep">,</span>${reelHTML('?')}${reelHTML('?')}${reelHTML('?')}</div>
       <p class="sub">A real product from an Israeli store. You and your friends guess the price in shekels. Closest one takes the round.</p>
       <button class="btn y big" data-act="play">${I.play}PLAY</button>
-    </div>
-    <div class="bgword" aria-hidden="true"><span>${'PRICE GUESS '.repeat(4)}</span></div>
-    <div class="ticker" aria-hidden="true"><div>${(words.split('  ').filter(Boolean).map(w => `<b>${w}</b>`).join('')).repeat(6)}</div></div>`);
+    </div>`);
+  setTimeout(() => { const m = $('.meter'); if (m) spin(m, 1400, 260); }, 1000);
 }
 
 function login() {
@@ -149,7 +185,7 @@ function discordLogin() {
 }
 
 function home() {
-  S.key = '';
+  S.key = ''; art(null);
   mount('home', `
     <div class="choose">
       <div class="card">
@@ -182,18 +218,18 @@ function home() {
 const joinTyped = () => {
   const code = [...app.querySelectorAll('.codein input')].map(i => i.value).join('');
   if (code.length !== 6) return toast('The code has 6 letters.');
-  join(code);
+  join(code, $('[data-act="join"]'));
 };
 
 async function create(btn) {
   btn && (btn.disabled = true);
-  try { const { code } = await api('/game/rooms', {}); enterRoom(code); }
+  try { const { code } = await api('/game/rooms', {}); iris(btn, () => enterRoom(code)); }
   catch (e) { toast(e.message); if (e.status === 401) logout(); }
   finally { btn && (btn.disabled = false); }
 }
-async function join(code) {
+async function join(code, from) {
   code = code.toUpperCase();
-  try { await api(`/game/rooms/${code}/join`, {}); enterRoom(code); }
+  try { await api(`/game/rooms/${code}/join`, {}); from ? iris(from, () => enterRoom(code)) : enterRoom(code); }
   catch (e) {
     toast(e.message);
     if (e.status === 401) return logout();
@@ -258,19 +294,33 @@ function render(st) {
     if (S.key.startsWith('reveal')) { const n = $('.next'); if (n) n.innerHTML = 'Getting the next product <span class="dots"><i></i><i></i><i></i></span>'; return; }
     return mount('loading', `<div class="loading"><div class="spin"></div><b>Finding a real product</b><p>Checking a verified price in an Israeli store</p></div>`);
   }
-  if (st.phase === 'round') return round(st, prev);
+  if (st.phase === 'round') return staged('round-' + st.round, `<small>${h((CATS[st.product.category] || st.product.category).toUpperCase())}  ${st.round} / ${st.rounds}</small><b>ROUND ${st.round}</b>`, () => round(S.st));
   if (st.phase === 'reveal') return reveal(st);
-  if (st.phase === 'final') return final(st);
+  if (st.phase === 'final') return staged('final-' + st.v, `<small>${st.rounds} ROUNDS PLAYED</small><b>RESULTS</b>`, () => final(S.st));
+}
+// a new round or the final screen comes in behind the iris, with its title on the white
+let pending = '';
+function staged(key, say, draw) {
+  if (S.key === key) return draw();
+  if (pending) return;
+  pending = key;
+  iris(null, () => {
+    pending = '';
+    const st = S.st;
+    if (st && (st.phase === 'round' ? 'round-' + st.round : st.phase === 'final' ? 'final-' + st.v : '') === key) draw();
+    else if (st) render(st);
+  }, say);
 }
 
 /* lobby */
 const meP = st => st.players.find(p => p.id === st.me);
 function lobby(st) {
+  art(null);
   if (mount('lobby-' + st.code, `
     <div class="lobby">
       <div class="card roomcode">
         <div class="label">Room code</div>
-        <div class="code">${st.code.split('').map(c => `<b>${c}</b>`).join('')}</div>
+        <div class="code">${st.code.split('').map(c => `<b class="well">${c}</b>`).join('')}</div>
         <div class="row">
           <button class="btn w" data-act="invite">${navigator.share ? I.share : I.copy}Invite friends</button>
           <button class="btn ghost" data-act="copycode">${I.copy}Copy code</button>
@@ -295,11 +345,11 @@ function lobby(st) {
   s.setAttribute('aria-disabled', String(!st.host));
   s.innerHTML = `
     <div><div class="label" style="margin-bottom:8px">Rounds</div>
-      <div class="seg">${[3, 5, 10].map(n => `<button class="${st.rounds === n ? 'on' : ''}" data-act="rounds" data-n="${n}">${n}</button>`).join('')}</div></div>
+      <div class="seg well">${[3, 5, 10].map(n => `<button class="${st.rounds === n ? 'on' : ''}" data-act="rounds" data-n="${n}">${n}</button>`).join('')}</div></div>
     <div><div class="label" style="margin-bottom:8px">Products</div>
       <div class="chips">${st.categories.map(c => `<button class="${st.category === c ? 'on' : ''}" data-act="cat" data-c="${c}">${CATS[c] || h(c)}</button>`).join('')}</div></div>
     ${st.error ? `<div class="err">${h(st.error)}</div>` : ''}
-    ${st.host && S.ready === false ? `<div class="note">The price source isn't connected on the server yet. Add SERPAPI_KEY to the bot's .env and restart it.</div>` : ''}
+    ${st.host && S.ready === false ? `<div class="note well">The price source isn't connected on the server yet. Add SERPAPI_KEY to the bot's .env and restart it.</div>` : ''}
     ${st.host
       ? `<div class="row"><button class="btn y big" data-act="start"${st.players.length < 1 ? ' disabled' : ''}>Start game</button><button class="btn ghost" data-act="close">Close room</button></div>`
       : `<div class="row" style="justify-content:space-between"><span class="wait">${h(host?.name || 'The host')} starts the game <span class="dots"><i></i><i></i><i></i></span></span><button class="btn ghost" data-act="leave">Leave</button></div>`}`;
@@ -339,11 +389,16 @@ function board(st, opts = {}) {
   if (h4) h4.textContent = st.phase === 'round' ? `${st.players.filter(p => p.guessed).length} of ${st.players.length} locked` : `Round ${st.round} of ${st.rounds}`;
 }
 const boardHTML = `<aside class="card board"><h4><span>Scores</span><span></span></h4><div class="lb"></div></aside>`;
-const metaHTML = st => `<div class="meta"><span class="round">ROUND <b>${st.round}</b> / ${st.rounds}</span><span class="cat">${CATS[st.product.category] || h(st.product.category)}</span></div>`;
+const metaHTML = st => `<div class="meta">
+  <div class="progress" aria-label="Round ${st.round} of ${st.rounds}">${Array.from({ length: st.rounds }, (_, i) => `<i class="${i + 1 < st.round ? 'done' : i + 1 === st.round ? 'now' : ''}"></i>`).join('')}<span>${st.round}/${st.rounds}</span></div>
+  <span class="cat glass">${CATS[st.product.category] || h(st.product.category)}</span></div>`;
+const RING = `<div class="ring" role="timer"><svg viewBox="0 0 76 76"><circle class="track" cx="38" cy="38" r="32"/><circle class="arc" cx="38" cy="38" r="32"/></svg><b>25</b></div>`;
+const lockedHTML = v => `<div class="locked"><span>${I.check}Locked in</span><b>₪${money(v)}</b></div>`;
 
 /* a round: picture, name, clock, your guess */
 function round(st) {
   const p = st.product;
+  art(p.image);
   if (mount('round-' + st.round, `
     <div class="game">
       <div class="stage">
@@ -351,10 +406,11 @@ function round(st) {
         <div class="card product">
           <div class="shot"><img src="${img(p.image)}" alt="${h(p.title)}" referrerpolicy="no-referrer"></div>
           <div class="info">
-            ${p.brand ? `<div class="brandname">${h(p.brand)}</div>` : ''}
-            <h1 class="title" dir="auto">${h(p.title)}</h1>
-            ${p.store ? `<div class="label">Sold at ${h(p.store)}</div>` : ''}
-            <div class="timer"><div class="timer-top"><span>Time left</span><b>25</b></div><div class="bar"><i></i></div></div>
+            <div class="info-top">
+              <div>${p.brand ? `<div class="brandname">${h(p.brand)}</div>` : ''}<h1 class="title" dir="auto">${h(p.title)}</h1></div>
+              ${RING}
+            </div>
+            ${p.store ? `<div class="store">Sold at ${h(p.store)}</div>` : ''}
             <div class="guess"></div>
           </div>
         </div>
@@ -363,7 +419,7 @@ function round(st) {
     </div>`)) {
     const g = $('.guess');
     g.innerHTML = `
-      <label class="amount"><span>₪</span><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Your guess in shekels"></label>
+      <label class="amount well"><span>₪</span><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Your guess in shekels"></label>
       <button class="btn y big" data-act="guess">Lock in</button>`;
     const inp = $('#amt');
     inp.addEventListener('input', () => {
@@ -372,18 +428,10 @@ function round(st) {
       inp.value = (a ? Number(a).toLocaleString('en-US') : '') + (b !== undefined ? '.' + b.slice(0, 2) : '');
     });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') sendGuess(); });
-    if (matchMedia('(pointer:fine)').matches) inp.focus();
-    const shot = $('.shot'), pic = shot.querySelector('img');
-    shot.addEventListener('mousemove', e => {
-      const r = shot.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      pic.style.transform = `scale(1.06) translate(${x * -14}px, ${y * -14}px)`;
-    });
-    shot.addEventListener('mouseleave', () => { pic.style.transform = ''; });
+    if (matchMedia('(pointer:fine)').matches) setTimeout(() => $('#amt')?.focus(), 900);
   }
   const mine = meP(st);
-  if (mine?.guessed && !$('.locked')) {
-    $('.guess').innerHTML = `<div class="locked"><span>Locked in</span><b>₪${money(mine.guess)}</b></div>`;
-  }
+  if (mine?.guessed && !$('.locked')) $('.guess').innerHTML = lockedHTML(mine.guess);
   board(st);
 }
 async function sendGuess() {
@@ -392,7 +440,7 @@ async function sendGuess() {
   if (!(value > 0)) { toast('Type a price in shekels first.'); inp.focus(); return; }
   const btn = $('[data-act="guess"]'); btn.disabled = true;
   if (await act('guess', { value })) {
-    $('.guess').innerHTML = `<div class="locked"><span>Locked in</span><b>₪${money(value)}</b></div>`;
+    $('.guess').innerHTML = lockedHTML(value);
   } else btn.disabled = false;
 }
 
@@ -408,7 +456,7 @@ function reveal(st) {
             <div class="shot"><img src="${img(p.image)}" alt="" referrerpolicy="no-referrer"></div>
             <div>
               <div class="label">The real price</div>
-              <div class="price"><span class="cur">₪</span><span id="pr">0</span></div>
+              <div class="price" aria-label="₪${money(r.price)}"><span class="cur">₪</span>${money(r.price).split('').map(c => /\d/.test(c) ? reelHTML(c, 12) : `<span class="sep">${c}</span>`).join('')}</div>
               <div class="title" dir="auto">${h(p.title)}</div>
             </div>
           </div>
@@ -426,17 +474,18 @@ function reveal(st) {
   const res = r.results.filter(x => byId[x.id]);
   const none = st.players.filter(q => !r.results.some(x => x.id === q.id));
 
-  // price count-up
-  const out = $('#pr'), t0 = performance.now(), D = 1700;
-  (function f(t) {
-    const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(2, -10 * k);
-    out.textContent = money(k < 1 ? Math.round(r.price * e) : r.price);
-    if (k < 1) requestAnimationFrame(f);
-    else {
-      $('.price').classList.add('shake');
-      if (r.winners.includes(st.me)) confetti(90);
-    }
-  })(t0);
+  art(p.image);
+  // the reels stop one by one from the left, then the price lands and the guesses move onto the line
+  const key = S.key;
+  spin($('.price'), 900, 260, () => {
+    if (S.key !== key) return;
+    $('.price').classList.add('landed');
+    $('.line .mark')?.classList.add('on');
+    $('.line').querySelectorAll('.pin').forEach((el, i) => setTimeout(() => { el.style.left = el.dataset.left + '%'; }, 200 + i * 90));
+    if (r.winners.includes(st.me)) setTimeout(() => confetti(110), 300);
+    setTimeout(() => { if (S.key === key) board(S.st, { plus: true }); }, 900);
+  });
+  const landAt = (900 + ($('.price').querySelectorAll('.reel').length - 1) * 260) / 1000;
 
   // the line: log scale when guesses are far apart, so nobody's pin falls off
   const vals = [r.price, ...res.map(x => x.guess)];
@@ -446,18 +495,15 @@ function reveal(st) {
   const line = $('.line');
   line.innerHTML = `<div class="mark" style="left:${pos(r.price)}%"></div>` + res.map(x => `
     <div class="pin ${x.winner ? 'win' : ''}" data-left="${pos(x.guess)}" style="left:${pos(r.price)}%">${ava(byId[x.id])}<small>₪${money(x.guess)}</small></div>`).join('');
-  setTimeout(() => line.querySelectorAll('.pin').forEach((el, i) => setTimeout(() => { el.style.left = el.dataset.left + '%'; }, i * 90)), 700);
 
   $('.results').innerHTML = res.map((x, i) => {
     const off = Math.round(x.diff / r.price * 1000) / 10;
-    return `<div class="res ${x.winner ? 'win' : ''}" style="animation-delay:${1.8 + i * .08}s">
+    return `<div class="res glass ${x.winner ? 'win' : ''}" style="animation-delay:${landAt + .5 + i * .08}s">
       ${ava(byId[x.id])}
       <div class="n">${h(byId[x.id].name)}${x.winner ? '<span class="badge">CLOSEST</span>' : ''}${x.spotOn ? '<span class="badge">SPOT ON</span>' : ''}
         <small>${x.diff === 0 ? 'exact price' : `off by ₪${money(Math.round(x.diff * 100) / 100)} (${off}%)`}</small></div>
       <span class="g">₪${money(x.guess)}</span><span class="pts">+${x.points}</span></div>`;
-  }).join('') + none.map((q, i) => `<div class="res" style="animation-delay:${1.8 + (res.length + i) * .08}s">${ava(q)}<div class="n">${h(q.name)}<small>no guess</small></div><span class="g">-</span><span class="pts">+0</span></div>`).join('');
-
-  setTimeout(() => { if (S.key === 'reveal-' + st.round) board(S.st, { plus: true }); }, 2000);
+  }).join('') + none.map((q, i) => `<div class="res glass" style="animation-delay:${landAt + .5 + (res.length + i) * .08}s">${ava(q)}<div class="n">${h(q.name)}<small>no guess</small></div><span class="g">-</span><span class="pts">+0</span></div>`).join('');
 }
 
 /* end of the game */
@@ -466,12 +512,13 @@ function final(st) {
   const top = list.filter(p => p.score === list[0].score);
   const names = top.map(p => h(p.name)).join(' & ');
   const order = [list[1], list[0], list[2]];
+  art(null);
   if (mount('final-' + st.v, `
     <div class="final">
       <div><div class="label" style="margin-bottom:14px">${st.rounds} rounds played</div>
       <h2><em>${names}</em><br>${top.length > 1 ? 'tie for the win' : 'wins'}</h2></div>
       <div class="podium">${order.map((p, i) => p ? `
-        <div class="step ${i === 1 ? 'first' : ''}">${ava(p)}<span class="n">${h(p.name)}</span><span class="sc">${p.score} pts</span><div class="block">${i === 1 ? 1 : i === 0 ? 2 : 3}</div></div>` : '<div class="step"></div>').join('')}</div>
+        <div class="step ${i === 1 ? 'first' : ''}">${ava(p)}<span class="n">${h(p.name)}</span><span class="sc">${p.score} pts</span><div class="block glass">${i === 1 ? 1 : i === 0 ? 2 : 3}</div></div>` : '<div class="step"></div>').join('')}</div>
       ${list.length > 3 ? `<div class="rest">${list.slice(3).map((p, i) => `<div class="lr"><span class="pos">${i + 4}</span>${ava(p)}<span class="n">${h(p.name)}</span><span class="sc">${p.score}</span></div>`).join('')}</div>` : ''}
       <div class="row" style="justify-content:center">
         ${st.host ? `<button class="btn y big" data-act="again">Play again</button>` : `<span class="wait">Waiting for the host to start another game <span class="dots"><i></i><i></i><i></i></span></span>`}
@@ -486,10 +533,13 @@ function final(st) {
   if (st && st.deadline) {
     const left = Math.max(0, st.deadline - now());
     if (st.phase === 'round') {
-      const b = $('.timer-top b'), bar = $('.bar i');
-      const sec = Math.ceil(left / 1000);
-      if (b && b.textContent !== String(sec)) { b.textContent = sec; b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); b.classList.toggle('low', left < 5000); }
-      if (bar) bar.style.transform = `scaleX(${left / 25000})`;
+      const ring = $('.ring');
+      if (ring) {
+        const sec = String(Math.ceil(left / 1000)), b = ring.querySelector('b');
+        if (b.textContent !== sec) b.textContent = sec;
+        ring.querySelector('.arc').style.strokeDashoffset = 201 * (1 - Math.min(1, left / 25000));
+        ring.classList.toggle('low', left < 5000);
+      }
       if (left <= 0) { const i = $('#amt'); if (i) i.disabled = true; }
     } else if (st.phase === 'reveal') {
       const n = $('.next');
@@ -504,7 +554,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const st = S.st;
   switch (b.dataset.act) {
-    case 'play': return wipe(b, () => S.user ? home() : login());
+    case 'play': return iris(b, () => S.user ? home() : login());
     case 'discord': return discordLogin();
     case 'devlogin': {
       const name = $('#devname').value.trim(); if (!name) return toast('Type a name.');
