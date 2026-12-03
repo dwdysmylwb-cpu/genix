@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your IP</title>
+<meta name="description" content="Your public IP address, big, plus where the internet thinks you are.">
+<meta name="theme-color" content="#0f0f10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f4f4f2'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='14' text-anchor='middle' fill='%23111'%3EIP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700;800&family=Geist+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #0f0f10; --white: #f4f4f2; --grey: #a3a3a0; --dim: #5d5d5a; --edge: rgba(255,255,255,.12); --ease: cubic-bezier(.22,1,.36,1); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--white); font-family: "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+    display: grid; place-items: center; overflow: hidden; padding: 24px; }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 70% 55% at 50% 45%, rgba(255,255,255,.08), transparent 70%); }
+  main { position: relative; width: min(1200px, 100%); text-align: center; display: grid; gap: 28px; justify-items: center; }
+  .label { font: 600 12px "Geist Mono", monospace; letter-spacing: .22em; color: var(--grey); text-transform: uppercase; }
+  #ip { font: 700 clamp(44px, 12.5vw, 180px) "Geist Mono", monospace; letter-spacing: -.06em; line-height: .95;
+    background: none; border: 0; color: inherit; cursor: pointer; word-break: break-all; padding: 0 .1em; }
+  #ip.v6 { font-size: clamp(22px, 5vw, 72px); letter-spacing: -.04em; }
+  #ip span { display: inline-block; animation: in .7s var(--ease) backwards; }
+  @keyframes in { from { opacity: 0; transform: translateY(.35em); filter: blur(8px); } }
+  #ip:focus-visible { outline: 2px solid var(--white); outline-offset: 8px; border-radius: 8px; }
+  .hint { font-size: 13px; color: var(--dim); height: 16px; transition: color .2s; }
+  .hint.ok { color: var(--white); }
+  .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 900px; }
+  .fact { display: grid; gap: 4px; text-align: left; padding: 14px 18px; border-radius: 16px; min-width: 150px;
+    background: rgba(255,255,255,.05); border: 1px solid var(--edge); backdrop-filter: blur(18px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.1); opacity: 0; animation: up .6s var(--ease) forwards; }
+  @keyframes up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .fact small { font: 600 10px "Geist Mono", monospace; letter-spacing: .16em; color: var(--grey); text-transform: uppercase; }
+  .fact b { font-weight: 600; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .fact b img { width: 20px; height: 14px; border-radius: 2px; object-fit: cover; }
+  .fact.warn { border-color: rgba(255,107,94,.45); }
+  .fact.warn b { color: #ff8a7e; }
+  .dots i { display: inline-block; width: .16em; height: .16em; margin: 0 .06em; border-radius: 50%; background: var(--white); animation: d 1.1s infinite; }
+  .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes d { 50% { opacity: .2; transform: translateY(-.1em); } }
+  footer { position: fixed; bottom: 18px; left: 0; right: 0; text-align: center; font-size: 12px; color: var(--dim); }
+  footer a { color: var(--grey); }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="label">Your public IP</div>
+  <button id="ip" title="Click to copy" aria-live="polite"><span class="dots" aria-label="Looking up"><i></i><i></i><i></i></span></button>
+  <div class="hint" id="hint">Click to copy</div>
+  <div class="facts" id="facts"></div>
+</main>
+<footer>The page itself can't see your IP, so your browser asks <a href="https://www.ipify.org" target="_blank" rel="noopener">ipify</a> and <a href="https://ipwho.is" target="_blank" rel="noopener">ipwho.is</a>. Nothing is stored.</footer>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const get = (url, ms = 6000) => fetch(url, { signal: AbortSignal.timeout(ms), cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+
+function showIP(ip) {
+  const el = $('#ip');
+  el.classList.toggle('v6', ip.includes(':'));
+  el.innerHTML = [...ip].map((c, i) => `<span style="animation-delay:${i * 35}ms">${esc(c)}</span>`).join('');
+  el.dataset.ip = ip;
+  document.title = ip;
+}
+function fact(label, value, i, cls = '') {
+  if (!value) return '';
+  return `<div class="fact ${cls}" style="animation-delay:${.5 + i * .08}s"><small>${label}</small><b>${value}</b></div>`;
+}
+
+(async () => {
+  // IPv4 first (that's what most people expect to see), IPv6 if the connection has one too
+  const [v4, v6] = await Promise.allSettled([get('https://api.ipify.org?format=json'), get('https://api64.ipify.org?format=json')]);
+  const ip4 = v4.status === 'fulfilled' ? v4.value.ip : '';
+  const ip6 = v6.status === 'fulfilled' && v6.value.ip.includes(':') ? v6.value.ip : '';
+  const ip = ip4 || ip6;
+  if (!ip) { $('#ip').textContent = 'Offline?'; $('#hint').textContent = 'Couldn\'t reach the lookup. An ad blocker might be stopping it.'; return; }
+  showIP(ip);
+
+  let w = null;
+  try { w = await get('https://ipwho.is/' + encodeURIComponent(ip)); if (!w.success) w = null; } catch { }
+
+  // the smart part: if your clock's timezone doesn't match where your IP lives, you're probably on a VPN or proxy
+  const myZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const ipZone = w?.timezone?.id;
+  const mismatch = ipZone && myZone && ipZone !== myZone;
+  const place = w ? [w.city, w.region !== w.city ? w.region : '', w.country].filter(Boolean).map(esc).join(', ') : '';
+  const flag = w?.flag?.img && /^https:/.test(w.flag.img) ? `<img src="${esc(w.flag.img)}" alt="">` : '';
+
+  let i = 0;
+  $('#facts').innerHTML = [
+    fact('Location', place && flag + place, i++),
+    fact('Internet provider', esc(w?.connection?.isp || w?.connection?.org), i++),
+    fact('Network', w?.connection?.asn ? 'AS' + esc(w.connection.asn) : '', i++),
+    fact('IP timezone', esc(ipZone), i++),
+    fact(mismatch ? 'VPN or proxy?' : 'Your clock', mismatch ? `Likely. Your clock says ${esc(myZone)}` : esc(myZone), i++, mismatch ? 'warn' : ''),
+    fact(ip4 && ip6 ? 'IPv6 too' : 'Version', ip4 && ip6 ? esc(ip6) : (ip.includes(':') ? 'IPv6' : 'IPv4'), i++)
+  ].join('');
+})();
+
+$('#ip').addEventListener('click', async () => {
+  const ip = $('#ip').dataset.ip; if (!ip) return;
+  try { await navigator.clipboard.writeText(ip); const h = $('#hint'); h.textContent = 'Copied'; h.classList.add('ok');
+    setTimeout(() => { h.textContent = 'Click to copy'; h.classList.remove('ok'); }, 1600); } catch { }
+});
+</script>
+</body>
+</html>
