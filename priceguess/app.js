@@ -95,7 +95,7 @@ function confetti(n = 140) {
   const c = document.createElement('canvas'); c.className = 'confetti'; document.body.append(c);
   const x = c.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
   c.width = innerWidth * dpr; c.height = innerHeight * dpr; x.scale(dpr, dpr);
-  const cols = ['#ffe14d', '#ffe14d', '#f5f5f4', '#ffd60a'];
+  const cols = ['#f2f2f0', '#ffffff', '#9b9b98', '#5f5f5d'];
   const ps = Array.from({ length: n }, () => ({
     x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * .45,
     vx: (Math.random() - .5) * 16, vy: -Math.random() * 16 - 6, r: Math.random() * Math.PI, vr: (Math.random() - .5) * .3,
@@ -122,6 +122,7 @@ function landing() {
       <p class="sub">A real product from an Israeli store. You and your friends guess the price in shekels. Closest one takes the round.</p>
       <button class="btn y big" data-act="play">${I.play}PLAY</button>
     </div>
+    <div class="bgword" aria-hidden="true"><span>${'PRICE GUESS '.repeat(4)}</span></div>
     <div class="ticker" aria-hidden="true"><div>${(words.split('  ').filter(Boolean).map(w => `<b>${w}</b>`).join('')).repeat(6)}</div></div>`);
 }
 
@@ -372,6 +373,12 @@ function round(st) {
     });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') sendGuess(); });
     if (matchMedia('(pointer:fine)').matches) inp.focus();
+    const shot = $('.shot'), pic = shot.querySelector('img');
+    shot.addEventListener('mousemove', e => {
+      const r = shot.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      pic.style.transform = `scale(1.06) translate(${x * -14}px, ${y * -14}px)`;
+    });
+    shot.addEventListener('mouseleave', () => { pic.style.transform = ''; });
   }
   const mine = meP(st);
   if (mine?.guessed && !$('.locked')) {
@@ -480,7 +487,8 @@ function final(st) {
     const left = Math.max(0, st.deadline - now());
     if (st.phase === 'round') {
       const b = $('.timer-top b'), bar = $('.bar i');
-      if (b) { b.textContent = Math.ceil(left / 1000); b.classList.toggle('low', left < 5000); }
+      const sec = Math.ceil(left / 1000);
+      if (b && b.textContent !== String(sec)) { b.textContent = sec; b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); b.classList.toggle('low', left < 5000); }
       if (bar) bar.style.transform = `scaleX(${left / 25000})`;
       if (left <= 0) { const i = $('#amt'); if (i) i.disabled = true; }
     } else if (st.phase === 'reveal') {
