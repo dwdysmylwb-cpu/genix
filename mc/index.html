@@ -72,7 +72,20 @@
   .c-orange { --c: #ff8a1a; --c-dk: #e06a00; }
   .c-red    { --c: #f0474f; --c-dk: #c92f37; }
   .c-teal   { --c: #17b8a6; --c-dk: #0f9182; }
+  .c-purple { --c: #9b5cf0; --c-dk: #7a3dd0; }
+  .c-sky    { --c: #22aee6; --c-dk: #148bbd; }
+  .c-yellow { --c: #f0aa00; --c-dk: #c78600; }
   .empty { padding: 40px; text-align: center; color: var(--muted); background: var(--soft); }
+
+  /* ---------- in game ---------- */
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .shot { --s: 6px; display: block; background: var(--soft); padding: 10px 10px 14px; transition: transform 0.2s; }
+  .shot:hover { transform: translateY(-5px); }
+  .shot img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: var(--pos, 50% 50%); }
+  .shot b { display: block; margin-top: 12px; font-weight: 700; color: var(--ink); }
+  .shot span { display: block; font-size: 0.92rem; color: var(--muted); margin-top: 2px; }
+  @media (max-width: 900px) { .shots { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .shots { grid-template-columns: 1fr; } }
 
   /* ---------- PRO ---------- */
   .prowrap { position: relative; }
@@ -138,7 +151,7 @@
   <div class="wrap">
     <div>
       <h1 class="rv">Good plugins for <span class="line"><span id="typed">your server</span><i class="caret"></i></span></h1>
-      <p class="rv" style="--d:.1s">I make plugins for Paper and Spigot. The simple ones are free to download. The big systems like economy, crates and land claims are in PRO.</p>
+      <p class="rv" style="--d:.1s">I make plugins for Paper and Spigot. The simple ones are free to download. The big systems like economy, crates, land claims, kits and an auction house are in PRO.</p>
       <div class="row rv" style="--d:.15s">
         <a class="bbtn dark" href="#plugins">See the plugins</a>
         <a class="bbtn" href="#pro">Get PRO</a>
@@ -165,6 +178,14 @@
     </div>
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty" hidden>Nothing matches that yet.</div>
+  </div>
+</section>
+
+<!-- in game -->
+<section class="block" id="ingame">
+  <div class="wrap">
+    <div class="head rv"><h2>In the game</h2><p>Taken from a real test server. Every word and item here is what the plugin sent to the players.</p></div>
+    <div class="shots" id="shots"></div>
   </div>
 </section>
 
@@ -312,6 +333,16 @@
     const b = e.target.closest('[data-soon]'); if (!b) return;
     popup('Almost ready', `${b.dataset.soon} is being finished. It will be up for download very soon.`);
   });
+
+  /* in game pictures */
+  $('shots').innerHTML = [['kits', 'GxKits', 'The kits menu, ready to take'], ['kits-preview', 'GxKits', 'Right click shows what is inside'], ['kits-player', 'GxKits', 'A kit locked for higher ranks'],
+    ['auction', 'GxAuction', 'Items up for sale'], ['auction-confirm', 'GxAuction', 'One more click to buy'], ['auction-chat', 'GxAuction and GxDaily', 'Sales and rewards in the chat'],
+    ['daily', 'GxDaily', 'Day 4 of the streak'], ['board', 'GxBoard', 'The side scoreboard'], ['tab', 'GxBoard', 'The tab list'],
+    ['chat', 'GxChat', 'Rank tags, a mention and private messages'], ['tpa', 'GxTpa', 'Accept with one click'], ['rtp', 'GxRTP', 'Off to the wild']]
+    .map(([f, n, t], i) => `<a class="shot px rv" style="--d:${(i % 3) * 0.06}s" href="img/shots/${f}.png" data-f="${f}" target="_blank" rel="noopener"><img src="img/shots/${f}.png" alt="${esc(n)}: ${esc(t)}" loading="lazy"><b>${esc(n)}</b><span>${esc(t)}</span></a>`).join('');
+  const POS = { board: '100% 70%', tab: '50% 20%', chat: '0% 80%', tpa: '0% 85%', rtp: '30% 70%', 'auction-chat': '0% 75%' };
+  document.querySelectorAll('.shot').forEach(a => { const p = POS[a.dataset.f]; if (p) a.querySelector('img').style.setProperty('--pos', p); });
+  reveal();
 
   /* PRO */
   $('price').innerHTML = `${esc(STORE.price)} <small>one time</small>`;

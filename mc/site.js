@@ -20,12 +20,26 @@ const PLUGINS = [
     desc: 'Set the server spawn and send players there on join, death or command.', feat: ['/setspawn', '/spawn', 'cooldown', 'first join'] },
   { name: 'GxWelcome', color: 'pink', cat: 'Chat', icon: 'door', tier: 'free', file: 'downloads/GxWelcome-1.0.0.jar',
     desc: 'Join and leave messages, a big title for new players and a custom server list message.', feat: ['join messages', 'titles', 'colors', 'MOTD'] },
+  { name: 'GxTpa', color: 'purple', cat: 'Essentials', icon: 'pearl', tier: 'free', file: 'downloads/GxTpa-1.0.0.jar',
+    desc: 'Ask to teleport to a friend. They click accept or deny right in the chat.', feat: ['/tpa', '/tpahere', 'click to accept', '/back'] },
+  { name: 'GxChat', color: 'sky', cat: 'Chat', icon: 'bubble', tier: 'free', file: 'downloads/GxChat-1.0.0.jar',
+    desc: 'Rank tags in chat, @mentions with a sound, private messages and a spam filter.', feat: ['rank tags', '@mentions', '/msg', 'anti spam'] },
+  { name: 'GxBoard', color: 'teal', cat: 'Chat', icon: 'board', tier: 'free', file: 'downloads/GxBoard-1.0.0.jar',
+    desc: 'A side scoreboard and a tab list with money, kills, ping and players online.', feat: ['scoreboard', 'tab list', 'placeholders', 'no red numbers'] },
+  { name: 'GxRTP', color: 'green', cat: 'Essentials', icon: 'compass', tier: 'free', file: 'downloads/GxRTP-1.0.0.jar',
+    desc: 'Sends players to a random safe spot in the wild. Never in water or lava.', feat: ['/rtp', 'safe spots', 'per world', 'cooldown'] },
   { name: 'GxEconomy', color: 'orange', cat: 'Economy', icon: 'coin', tier: 'pro', file: '',
     desc: 'Money, a shop menu, /sell and a sell wand. Other plugins can use it through Vault.', feat: ['/pay', '/shop menu', 'sell wand', 'Vault'] },
   { name: 'GxCrates', color: 'red', cat: 'Fun', icon: 'chest', tier: 'pro', file: '',
     desc: 'Crates with an opening animation, keys and rewards you set up in a menu.', feat: ['animations', 'keys', 'rewards', 'holograms'] },
   { name: 'GxClaims', color: 'teal', cat: 'Protection', icon: 'shield', tier: 'pro', file: '',
-    desc: 'Players claim land with a golden shovel and trust their friends.', feat: ['claim tool', 'trust', 'flags', 'border view'] }
+    desc: 'Players claim land with a golden shovel and trust their friends.', feat: ['claim tool', 'trust', 'flags', 'border view'] },
+  { name: 'GxKits', color: 'blue', cat: 'Essentials', icon: 'sword', tier: 'pro', file: '',
+    desc: 'A kits menu with cooldowns and ranks. Make a new kit from your inventory with one command.', feat: ['kits menu', 'preview', 'cooldowns', '/kit create'] },
+  { name: 'GxAuction', color: 'orange', cat: 'Economy', icon: 'gavel', tier: 'pro', file: '',
+    desc: 'An auction house. Players sell items for money, others browse, sort and buy.', feat: ['/ah sell', 'sorting', 'tax', 'mailbox'] },
+  { name: 'GxDaily', color: 'yellow', cat: 'Fun', icon: 'gift', tier: 'pro', file: '',
+    desc: 'A reward every day. Come back 7 days in a row for the big one.', feat: ['7 day streak', 'money', 'items', 'commands'] }
 ];
 
 /* ========= PIXELS ========= */
@@ -37,7 +51,9 @@ const PAL = {
   y: '#f1b52c', Y: '#b9821a', o: '#ffe08a',       // gold
   r: '#c94a3c', R: '#8e2f26',                     // red
   s: '#9aa3ab', S: '#6d757c', t: '#c9cfd4',       // stone
-  b: '#4fa3e0', c: '#9fe3ff'                      // glass
+  b: '#4fa3e0', c: '#9fe3ff',                     // glass
+  p: '#2fb39a', P: '#1a7a68', q: '#8ff0d8',       // ender pearl
+  n: '#3a3f47'                                    // dark board
 };
 
 // the same "random" every time, so the shapes never change between visits
@@ -68,7 +84,35 @@ const ART = {
   shield: [
     '..kkkkkkkkkkkk..', '.kttttttttttSSk.', '.ktglggggggggSk.', '.ktgggggyggggSk.', '.ktggggyyyyggSk.', '.ktgggyyoyyggSk.',
     '.ktggggyyyyggSk.', '.ktgggggyggggSk.', '..ktgggggggggSk.', '..ktggggggggSk..', '...ktgggggGSk...', '....ktgggGSk....',
-    '.....ktgGSk.....', '......kSSk......', '.......kk.......', '................']
+    '.....ktgGSk.....', '......kSSk......', '.......kk.......', '................'],
+  pearl: [
+    '................', '.....kkkkkk.....', '...kkqqppppkk...', '..kqqqpppppPPk..', '..kqqpppPPPpPk..', '.kqpppPkkkPppPk.',
+    '.kpppPkPPPkPpPk.', '.kpppPkPqPkPpPk.', '.kpppPkPPPkPpPk.', '.kppppPkkkPppPk.', '..kpppPPPPpPPk..', '..kPpppppppPPk..',
+    '...kkPPPPPPkk...', '.....kkkkkk.....', '................', '................'],
+  bubble: [
+    '................', '..kkkkkkkkkkkk..', '.kwwwwwwwwwwwWk.', '.kwwwwwwwwwwwWk.', '.kwgGwwgGwwgGWk.', '.kwGGwwGGwwGGWk.',
+    '.kwwwwwwwwwwwWk.', '.kWWWWWWWWWWWWk.', '.kkkkkWkkkkkkkk.', '.....kWk........', '.....kk.........', '................',
+    '................', '................', '................', '................'],
+  board: [
+    '................', '.kkkkkkkkkkkkkk.', '.knnnnnnnnnnnnk.', '.kngggggggnnnnk.', '.knnnnnnnnnnnnk.', '.knwwwwnnyyynnk.',
+    '.knnnnnnnnnnnnk.', '.knwwwwwnnyynnk.', '.knnnnnnnnnnnnk.', '.knwwwnnnyyyynk.', '.knnnnnnnnnnnnk.', '.kkkkkkkkkkkkkk.',
+    '.......kk.......', '......kssk......', '.....kssssk.....', '................'],
+  compass: [
+    '.....kkkkkk.....', '...kksssssskk...', '..kssWWWWWWssk..', '.ksWWWWWWWrrWsk.', '.ksWWWWWWrrrWsk.', 'ksWWWWWWrrrWWWsk',
+    'ksWWWWWrrrWWWWsk', 'ksWWWWWkkWWWWWsk', 'ksWWWWWkkWWWWWsk', 'ksWWWWsssWWWWWsk', 'ksWWWsssWWWWWWsk', '.ksWWssWWWWWWsk.',
+    '.ksWWWWWWWWWWsk.', '..kssWWWWWWssk..', '...kksssssskk...', '.....kkkkkk.....'],
+  sword: [
+    '.............kkk', '............kcck', '...........kcbk.', '..........kcbk..', '.........kcbk...', '........kcbk....',
+    '.......kcbk.....', '..kk..kcbk......', '..kyYkcbk.......', '...kyYbk........', '...kDkYyk.......', '..kDk.kyk.......',
+    '.kDk...kk.......', 'kDk.............', 'kk..............', '................'],
+  gavel: [
+    '................', '..kkkkkkkk......', '.kLLLLLLLLk.....', '.kyLLLLLLyk.....', '.kyddddddyk.....', '.kDDDDDDDDk.....',
+    '..kkkkkkkk......', '.....kLk........', '......kLk.......', '.......kLk......', '........kLk.....', '.........kLk....',
+    '..........kdk...', '......kkkkkkkkk.', '......ksssssssk.', '......kkkkkkkkk.'],
+  gift: [
+    '................', '....kk....kk....', '...kyyk..kyyk...', '....kyykkyyk....', '.kkkkkkyykkkkkk.', '.krrrrryyrrrrRk.',
+    '.krrrrryyrrrrRk.', '.kkkkkkyykkkkkk.', '..krrrryyrrrRk..', '..krrrryyrrrRk..', '..krrrryyrrrRk..', '..krrrryyrrrRk..',
+    '..krrrryyrrrRk..', '..kRRRRYYRRRRk..', '..kkkkkkkkkkkk..', '................']
 };
 
 function pixelSvg(name, cls = '') {
