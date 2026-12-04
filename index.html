@@ -20,7 +20,7 @@
 <meta name="twitter:title" content="Genix">
 <meta name="twitter:description" content="Developer from Israel">
 <meta name="twitter:image" content="https://dwdysmylwb-cpu.github.io/genix/avatar.png">
-<meta name="theme-color" content="#6aa8ff">
+<meta name="theme-color" content="#0a0a0b">
 
 <!-- tab icon -->
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -56,15 +56,15 @@
   ::selection { background: var(--white); color: var(--bg); }
 
   /* ---------- background: song cover ---------- */
-  .bg { position: fixed; inset: 0; z-index: -2; overflow: hidden; background: #05080b; }
+  .bg { position: fixed; inset: 0; z-index: -2; overflow: hidden; background: #070708; }
   .bg img {
     position: absolute; inset: -4%;
     width: 108%; height: 108%;
     object-fit: cover;
-    filter: blur(1px) brightness(0.9) saturate(1.1);
+    filter: blur(1px) brightness(0.9) grayscale(1);
     animation: breathe-bg 30s ease-in-out infinite alternate;
   }
-  .bg::after { content: ""; position: absolute; inset: 0; background: rgba(4,7,10,0.35); }
+  .bg::after { content: ""; position: absolute; inset: 0; background: rgba(6,6,7,0.4); }
   @keyframes breathe-bg { to { transform: scale(1.06); } }
   .grain {
     position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.06;
@@ -80,7 +80,7 @@
     position: fixed; inset: 0; z-index: 100;
     display: flex; align-items: center; justify-content: center;
     cursor: url("cursor-hover.svg") 16 16, pointer; overflow: hidden;
-    background: rgba(6,12,18,0.32);
+    background: rgba(10,10,11,0.34);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     -webkit-mask: radial-gradient(circle at var(--hx) var(--hy), transparent var(--hole), #000 calc(var(--hole) + 140px));
